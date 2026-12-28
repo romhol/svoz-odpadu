@@ -976,3 +976,24 @@
       color: #fff;
     }
     .sorter-chip[aria-pressed="true"]::before { content: "\2713 "; font-weight: 900; }
+
+    .nearest-box { margin: 14px 0 20px; }
+    .nearest-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      border: 1px solid #ecc9cb;
+      border-radius: 12px;
+      padding: 11px 18px;
+      background: var(--surface);
+      color: var(--red);
+      font: inherit;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+    }
+    .nearest-button:hover { background: var(--red-soft); color: var(--red-dark); }
+    .nearest-button svg { width: 19px; height: 19px; }
+    .nearest-list { margin: 14px 0 6px; padding-left: 20px; }
+    .nearest-list li { margin: 6px 0; }
+    .nearest-status { margin: 8px 0 0; color: var(--muted); font-size: .92rem; }

@@ -839,6 +839,27 @@
       '</div>';
     }
 
+
+    function distanceMeters(a, b) {
+      const rad = Math.PI / 180;
+      const dLat = (b.lat - a.lat) * rad;
+      const dLon = (b.lon - a.lon) * rad;
+      const h = Math.sin(dLat / 2) ** 2 +
+        Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLon / 2) ** 2;
+      return 6371000 * 2 * Math.asin(Math.sqrt(h));
+    }
+
+    function nearestStations(position) {
+      const materials = ['Plast', 'Papír', 'Sklo', 'Bioodpad'];
+      return materials.map(material => {
+        const candidates = OSM_STATIONS
+          .filter(station => station.materials.includes(material))
+          .map(station => ({ station, distance: distanceMeters(position, station) }))
+          .sort((a, b) => a.distance - b.distance);
+        return { material, nearest: candidates[0] };
+      }).filter(item => item.nearest);
+    }
+
     function sortedWasteHtml() {
       const categories = [
         { title: 'Plast, nápojové kartony a plechovky', description: 'Každou středu', color: '#f2b705', pastel: '#fff4cf', term: nextWeekly(3), materials: ['Plast', 'Nápojové kartony'], note: 'Stanoviště z OpenStreetMap, kde je uveden plast nebo nápojové kartony. Seznam nemusí být úplný.' },
@@ -850,6 +871,14 @@
 
       return '<h2 class="section-title">Tříděný odpad</h2>' +
         '<p class="section-intro">Nejbližší termíny svozu z kontejnerových stanovišť.</p>' +
+          '<p id="sorting-result" class="yard-result" aria-live="polite" hidden></p>' +
+        '</div>' +
+        '<div class="nearest-box">' +
+          '<button type="button" class="nearest-button" id="nearest-button">' +
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="8"/></svg>' +
+            'Najít nejbližší kontejnery podle polohy</button>' +
+          '<div id="nearest-result" aria-live="polite"></div>' +
+        '</div>' +
         '<div class="sorted-list">' + categories.map(category => {
           const heading = '<div><h3><span class="bin-dot" style="background:' + category.color + '"></span>' +
             escapeHtml(category.title) + '</h3><p class="description">' + escapeHtml(category.description) + '</p></div>';
@@ -1372,6 +1401,34 @@
       if (willOpen && panel.classList.contains('station-panel')) {
         initVirtualMap(panel.querySelector('.virtual-map'));
       }
+    });
+
+
+    document.addEventListener('click', event => {
+      if (event.target.id !== 'nearest-button' && !event.target.closest('#nearest-button')) return;
+      const box = document.getElementById('nearest-result');
+      if (!navigator.geolocation) {
+        box.innerHTML = '<p class="yard-result unknown">Váš prohlížeč polohu nepodporuje.</p>';
+        return;
+      }
+      box.innerHTML = '<p class="nearest-status">Zjišťuji polohu…</p>';
+      navigator.geolocation.getCurrentPosition(position => {
+        const here = { lat: position.coords.latitude, lon: position.coords.longitude };
+        const items = nearestStations(here);
+        box.innerHTML = '<ul class="nearest-list">' + items.map(({ material, nearest }) => {
+          const meters = nearest.distance < 1000
+            ? Math.round(nearest.distance / 10) * 10 + ' m'
+            : (nearest.distance / 1000).toFixed(1).replace('.', ',') + ' km';
+          const mapUrl = 'https://www.google.com/maps/search/?api=1&query=' +
+            nearest.station.lat + ',' + nearest.station.lon;
+          return '<li><strong>' + escapeHtml(material) + '</strong> – ' +
+            escapeHtml(nearest.station.place) + ' (' + escapeHtml(nearest.station.part) + '), ' +
+            meters + ' · <a href="' + mapUrl + '" target="_blank" rel="noopener">zobrazit na mapě</a></li>';
+        }).join('') + '</ul>' +
+        '<p class="nearest-status">Vzdálenost vzdušnou čarou, stanoviště z OpenStreetMap (seznam nemusí být úplný).</p>';
+      }, () => {
+        box.innerHTML = '<p class="yard-result unknown">Polohu se nepodařilo zjistit. Povolte prosím přístup k poloze v prohlížeči.</p>';
+      }, { timeout: 10000 });
     });
 
     document.addEventListener('input', event => {
