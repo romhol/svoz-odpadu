@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Termíny svozu odpadu v Brumově-Bylnici pro rok 2027 podle adresy.">
+  <title>Kdy je svoz odpadu? | Brumov-Bylnice 2027</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="page">
+    <div class="topbar">
+      <span class="place">Brumov-Bylnice</span>
+      <span class="year">Svoz odpadu · 2027</span>
+    </div>
+
+    <header>
+      <h1>Kdy je svoz odpadu?</h1>
+      <p class="intro">Napište adresu. U bytových domů stačí číslo popisné, typ domu rozpozná aplikace sama.</p>
+    </header>
+
+    <main>
+      <section class="search" aria-label="Vyhledávání adresy">
+        <label for="address-input">Adresa</label>
+        <div class="field">
+          <div class="input-wrap">
+            <input id="address-input" type="text" autocomplete="off" autocapitalize="words" spellcheck="false"
+                   placeholder="Např. Družba 1198" role="combobox" aria-autocomplete="list"
+                   aria-expanded="false" aria-controls="suggestions" aria-activedescendant="">
+            <button id="clear-address" class="clear-button" type="button" aria-label="Smazat adresu" hidden>×</button>
+          </div>
+          <ul id="suggestions" class="suggestions" role="listbox" hidden></ul>
+        </div>
+
+        <div id="address-status" class="address-status" aria-live="polite"></div>
+      </section>
+
+      <section id="results" class="results" aria-live="polite" hidden></section>
+
+      <section id="always-visible"></section>
+
+
+      <section class="sorter" aria-labelledby="sorter-title">
+        <h2 id="sorter-title">Jsem třídič</h2>
+        <p class="yard-note">Posuňte slider podle toho, co všechno doma třídíte, a uvidíte, jak si stojíte.</p>
+        <div class="sorter-slider">
+          <input id="sorter-range" type="range" min="0" max="6" step="1" value="2"
+                 aria-label="Co všechno třídím">
+          <div class="sorter-ticks" id="sorter-ticks" aria-hidden="true">
+            <span>Nic</span><span>Plasty</span><span>+ Papír</span><span>+ Sklo</span>
+            <span>+ Bio</span><span>+ Kovy</span><span>Vše</span>
+          </div>
+        </div>
+        <div class="sorter-result" aria-live="polite">
+          <div class="sorter-emoji" id="sorter-emoji"></div>
+          <p class="sorter-title" id="sorter-title-text"></p>
+          <p class="sorter-text" id="sorter-text"></p>
+          <p class="sorter-tip" id="sorter-tip"></p>
+        </div>
+      </section>
+
+      <nav class="footer-links" aria-label="Další odkazy">
+        <a href="mailto:grafik@romanholba.cz?subject=Nahl%C3%A1%C5%A1en%C3%AD%20chyby%20%E2%80%93%20svoz%20odpadu%20Brumov-Bylnice">Nahlásit chybu</a>
+        <a href="https://www.brumov-bylnice.cz/cs/mesto/odpadove-hospodarstvi/" target="_blank" rel="noopener">Veškeré informace o odpadu</a>
+      </nav>
+    </main>
+
+    <footer>
+      <p>Tato aplikace byla vytvořena pomocí AI. Autorem je <a href="https://www.romanholba.cz" target="_blank" rel="noopener">Roman Holba</a>, který není zakladatelem pivovaru.</p>
+      <p>Aplikace není zakázkou města Brumov-Bylnice ani jeho oficiálním informačním kanálem. Všechna použitá data pocházejí z volně dostupných údajů.</p>
+      <p>Autor nenese žádnou odpovědnost za správnost termínů svozu. Rozhodující jsou vždy informace zveřejněné <a href="https://www.brumov-bylnice.cz/cs/mesto/odpadove-hospodarstvi/rychle-informace-pro-obcany/" target="_blank" rel="noopener">městem Brumov-Bylnice</a>.</p>
+      <p>Poslední aktualizace: 28. prosince 2026</p>
+    </footer>
+  </div>
+
+  <script src="js/app.js" defer></script>
+</body>
+</html>
