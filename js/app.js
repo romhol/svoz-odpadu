@@ -840,26 +840,6 @@
     }
 
 
-    function distanceMeters(a, b) {
-      const rad = Math.PI / 180;
-      const dLat = (b.lat - a.lat) * rad;
-      const dLon = (b.lon - a.lon) * rad;
-      const h = Math.sin(dLat / 2) ** 2 +
-        Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLon / 2) ** 2;
-      return 6371000 * 2 * Math.asin(Math.sqrt(h));
-    }
-
-    function nearestStations(position) {
-      const materials = ['Plast', 'Papír', 'Sklo', 'Bioodpad'];
-      return materials.map(material => {
-        const candidates = OSM_STATIONS
-          .filter(station => station.materials.includes(material))
-          .map(station => ({ station, distance: distanceMeters(position, station) }))
-          .sort((a, b) => a.distance - b.distance);
-        return { material, nearest: candidates[0] };
-      }).filter(item => item.nearest);
-    }
-
     function sortedWasteHtml() {
       const categories = [
         { title: 'Plast, nápojové kartony a plechovky', description: 'Každou středu', color: '#f2b705', pastel: '#fff4cf', term: nextWeekly(3), materials: ['Plast', 'Nápojové kartony'], note: 'Stanoviště z OpenStreetMap, kde je uveden plast nebo nápojové kartony. Seznam nemusí být úplný.' },
@@ -872,12 +852,6 @@
       return '<h2 class="section-title">Tříděný odpad</h2>' +
         '<p class="section-intro">Nejbližší termíny svozu z kontejnerových stanovišť.</p>' +
           '<p id="sorting-result" class="yard-result" aria-live="polite" hidden></p>' +
-        '</div>' +
-        '<div class="nearest-box">' +
-          '<button type="button" class="nearest-button" id="nearest-button">' +
-            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="8"/></svg>' +
-            'Najít nejbližší kontejnery podle polohy</button>' +
-          '<div id="nearest-result" aria-live="polite"></div>' +
         '</div>' +
         '<div class="sorted-list">' + categories.map(category => {
           const heading = '<div><h3><span class="bin-dot" style="background:' + category.color + '"></span>' +
@@ -1404,32 +1378,6 @@
     });
 
 
-    document.addEventListener('click', event => {
-      if (event.target.id !== 'nearest-button' && !event.target.closest('#nearest-button')) return;
-      const box = document.getElementById('nearest-result');
-      if (!navigator.geolocation) {
-        box.innerHTML = '<p class="yard-result unknown">Váš prohlížeč polohu nepodporuje.</p>';
-        return;
-      }
-      box.innerHTML = '<p class="nearest-status">Zjišťuji polohu…</p>';
-      navigator.geolocation.getCurrentPosition(position => {
-        const here = { lat: position.coords.latitude, lon: position.coords.longitude };
-        const items = nearestStations(here);
-        box.innerHTML = '<ul class="nearest-list">' + items.map(({ material, nearest }) => {
-          const meters = nearest.distance < 1000
-            ? Math.round(nearest.distance / 10) * 10 + ' m'
-            : (nearest.distance / 1000).toFixed(1).replace('.', ',') + ' km';
-          const mapUrl = 'https://www.google.com/maps/search/?api=1&query=' +
-            nearest.station.lat + ',' + nearest.station.lon;
-          return '<li><strong>' + escapeHtml(material) + '</strong> – ' +
-            escapeHtml(nearest.station.place) + ' (' + escapeHtml(nearest.station.part) + '), ' +
-            meters + ' · <a href="' + mapUrl + '" target="_blank" rel="noopener">zobrazit na mapě</a></li>';
-        }).join('') + '</ul>' +
-        '<p class="nearest-status">Vzdálenost vzdušnou čarou, stanoviště z OpenStreetMap (seznam nemusí být úplný).</p>';
-      }, () => {
-        box.innerHTML = '<p class="yard-result unknown">Polohu se nepodařilo zjistit. Povolte prosím přístup k poloze v prohlížeči.</p>';
-      }, { timeout: 10000 });
-    });
 
     document.addEventListener('input', event => {
       if (event.target.id !== 'yard-waste-input') return;
@@ -1533,36 +1481,70 @@
     }
 
 
+    // Odhad kg na osobu a rok podle dat VISOH2 a města; úspora 6 Kč za každý kg,
+    // který neskončí ve směsném odpadu (nad minimální poplatek).
+    const SORTER_ITEMS = {
+      'Plasty': { kg: 20, next: 'Z PET lahví vznikají nové lahve a fleecové mikiny.' },
+      'Papír': { kg: 20, next: 'Papír se recykluje až sedmkrát.' },
+      'Sklo': { kg: 20, next: 'Sklo se recykluje donekonečna.' },
+      'Bioodpad': { kg: 50, next: 'Z bioodpadu je kompost místo zápachu na skládce.' },
+      'Kovy a plechovky': { kg: 5, next: 'Plechovka se recyklací vyrobí s 95% úsporou energie.' },
+      'Nápojové kartony': { kg: 2, next: 'Z kartonů se vyrábějí stavební desky.' },
+      'Elektro a baterie': { kg: 5, next: 'Z elektra se získávají vzácné kovy.' },
+      'Nebezpečný odpad': { kg: 1, next: 'Chemikálie v popelnici ohrožují půdu i vodu.' },
+      'Textil': { kg: 3, next: 'Oblečení může ještě někomu posloužit.' }
+    };
+
     const SORTER_LEVELS = [
       { max: 0, emoji: '\u{1F5D1}\uFE0F', title: 'Špatný třídič',
-        text: 'Netřídíte nic, takže všechno platíte dvakrát: jednou v ceně výrobku a podruhé za jeho odvoz a uložení na skládku. Přitom víc než polovina obsahu běžné popelnice se dá znovu použít.',
-        tip: 'Musíte to zlepšit. Začněte plasty a papírem, kontejnery máte kousek od domu.' },
+        text: 'Netřídíte vůbec. Všechno platíte dvakrát, v ceně výrobku i za odvoz na skládku.' },
       { max: 2, emoji: '\u{1F331}', title: 'Slabý třídič',
-        text: 'Třídíte jen něco málo. V popelnici vám dál končí věci, ze kterých mohly být nové výrobky, a město za jejich uložení platí z poplatků nás všech.',
-        tip: 'Přidejte sklo a bioodpad. Bioodpad tvoří až třetinu popelnice a na skládce zbytečně hnije a páchne.' },
+        text: 'Třídíte málo, většina využitelného odpadu vám končí v popelnici.' },
       { max: 4, emoji: '\u{1F33F}', title: 'Průměrný třídič',
-        text: 'Základ máte. Věděli jste, že z vytříděných PET lahví vznikají fleecové mikiny a z papíru se dá vyrobit nový až sedmkrát? Každý kilogram v kontejneru je kilogram, který nemusí na skládku.',
-        tip: 'Mrkněte, co vám v seznamu chybí. Kovy a plechovky patří ke plastům, nic navíc vás to nestojí.' },
+        text: 'Základ máte, ale na zákonný cíl 60 % to zatím nestačí.' },
       { max: 6, emoji: '\u{1F333}', title: 'Dobrý třídič',
-        text: 'Třídíte většinu toho, co jde. Sklo se recykluje donekonečna a z bioodpadu je kompost, který byste jinak kupovali v pytlích v hobby marketu.',
-        tip: 'Elektro a baterie patří na sběrný dvůr. Starý mobil v šuplíku je malý důl na vzácné kovy.' },
+        text: 'Třídíte dostatečně, popelnice se vám znatelně odlehčila.' },
       { max: 8, emoji: '\u{1F3C5}', title: 'Skvělý třídič',
-        text: 'Skoro všechno třídíte poctivě. Hliníková plechovka se recyklací vyrobí s 95% úsporou energie oproti nové, a za železo a barevné kovy vám v kovošrotu dokonce zaplatí.',
-        tip: 'Chybí vám poslední kousek. Nebezpečný odpad a textil mají taky svoje místo.' },
+        text: 'Třídíte skoro všechno, popelnice je téměř prázdná.' },
       { max: 9, emoji: '\u{1F451}', title: 'Král třídičů',
-        text: 'Třídíte úplně všechno. Vaše popelnice je skoro prázdná, suroviny se vracejí do oběhu místo na skládku a město i příroda vám děkují.',
-        tip: 'Jen tak dál. A naučte to i sousedy, dobrý příklad táhne víc než vyhláška.' }
+        text: 'Třídíte úplně všechno. Město i příroda vám děkují.' }
     ];
 
     function renderSorter() {
-      const count = document.querySelectorAll('#sorter-chips .sorter-chip[aria-pressed="true"]').length;
+      const chips = [...document.querySelectorAll('#sorter-chips .sorter-chip')];
+      const selected = chips.filter(chip => chip.getAttribute('aria-pressed') === 'true')
+        .map(chip => chip.textContent.trim());
+      const missing = chips.filter(chip => chip.getAttribute('aria-pressed') !== 'true')
+        .map(chip => chip.textContent.trim());
+      const count = selected.length;
       const level = SORTER_LEVELS.find(item => count <= item.max);
       document.getElementById('sorter-emoji').textContent = level.emoji;
       document.getElementById('sorter-title-text').textContent =
         level.title + ' (' + count + ' z 9)';
-      document.getElementById('sorter-text').textContent = level.text;
-      document.getElementById('sorter-tip').textContent = level.tip;
+
+      const kg = selected.reduce((sum, name) => sum + (SORTER_ITEMS[name]?.kg || 0), 0);
+      let text = level.text;
+      if (kg > 0) {
+        text += ' Vytřídíte asi ' + kg + ' kg na osobu ročně, to je zhruba ' +
+          (kg * 6) + ' Kč, které nezaplatíte za směsný odpad.';
+      }
+      document.getElementById('sorter-text').textContent = text;
+
     }
+
+    document.addEventListener('click', event => {
+      const button = event.target.closest('.stat-tab-button');
+      if (!button) return;
+      const panel = button.nextElementSibling;
+      const willOpen = panel.hidden;
+      document.querySelectorAll('.stat-tab-panel').forEach(item => { item.hidden = true; });
+      document.querySelectorAll('.stat-tab-button').forEach(item => item.setAttribute('aria-expanded', 'false'));
+      if (willOpen) {
+        panel.hidden = false;
+        button.setAttribute('aria-expanded', 'true');
+      }
+    });
+
     document.getElementById('sorter-chips').addEventListener('click', event => {
       const chip = event.target.closest('.sorter-chip');
       if (!chip) return;

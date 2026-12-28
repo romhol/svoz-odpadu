@@ -957,43 +957,129 @@
     .footer-links a.footer-button:hover { background: var(--red-soft); color: var(--red-dark); }
     .footer-button svg { width: 18px; height: 18px; }
 
-    .sorter-chips { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 4px; }
-    .sorter-chip {
-      border: 1.5px solid #bcd8c2;
-      border-radius: 999px;
-      padding: 10px 18px;
-      background: rgba(255,255,255,.75);
-      color: var(--ink);
-      font: inherit;
-      font-weight: 750;
-      cursor: pointer;
-      transition: background .15s ease, border-color .15s ease, color .15s ease;
-    }
-    .sorter-chip:hover { border-color: #2e7d46; }
-    .sorter-chip[aria-pressed="true"] {
-      background: #2e7d46;
-      border-color: #2e7d46;
-      color: #fff;
-    }
-    .sorter-chip[aria-pressed="true"]::before { content: "\2713 "; font-weight: 900; }
 
-    .nearest-box { margin: 14px 0 20px; }
-    .nearest-button {
-      display: inline-flex;
-      align-items: center;
-      gap: 9px;
-      border: 1px solid #ecc9cb;
-      border-radius: 12px;
-      padding: 11px 18px;
+
+    .city-stats {
+      margin-top: 28px;
+      padding: 22px;
       background: var(--surface);
-      color: var(--red);
-      font: inherit;
-      font-weight: 800;
-      cursor: pointer;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
       box-shadow: var(--shadow);
     }
-    .nearest-button:hover { background: var(--red-soft); color: var(--red-dark); }
-    .nearest-button svg { width: 19px; height: 19px; }
-    .nearest-list { margin: 14px 0 6px; padding-left: 20px; }
-    .nearest-list li { margin: 6px 0; }
-    .nearest-status { margin: 8px 0 0; color: var(--muted); font-size: .92rem; }
+    .city-stats h2 { margin: 0 0 8px; font-size: 1.45rem; letter-spacing: -.02em; }
+    .city-stats h3 { margin: 20px 0 10px; font-size: 1.02rem; }
+    .stat-chart {
+      display: flex;
+      align-items: flex-end;
+      gap: 14px;
+      height: 190px;
+      padding: 26px 6px 0;
+      border-bottom: 2px solid var(--line);
+    }
+    .stat-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      height: 100%;
+      gap: 6px;
+    }
+    .stat-bar { width: min(64px, 80%); background: #d8c9c9; border-radius: 8px 8px 0 0; }
+    .stat-bar.current { background: #2e7d46; }
+    .stat-value { font-weight: 850; font-size: .92rem; }
+    .stat-year { color: var(--muted); font-size: .9rem; padding-bottom: 2px; }
+    .stat-highlight { margin: 14px 0 0; }
+    .stat-table { width: 100%; border-collapse: collapse; }
+    .stat-table th, .stat-table td { padding: 8px 10px; text-align: right; border-bottom: 1px solid var(--line); }
+    .stat-table th:first-child, .stat-table td:first-child { text-align: left; }
+    .stat-table thead th { color: var(--muted); font-size: .9rem; }
+    .stat-source { margin: 14px 0 0; color: var(--muted); font-size: .9rem; }
+
+    .hbar-chart { display: grid; gap: 8px; margin: 4px 0 6px; }
+    .hbar-row { display: grid; grid-template-columns: 74px 1fr 76px; align-items: center; gap: 10px; }
+    .hbar-label { color: var(--muted); font-size: .92rem; text-align: right; }
+    .hbar-track { height: 20px; background: #f1e9e4; border-radius: 6px; overflow: hidden; }
+    .hbar { height: 100%; background: #c9a9a9; border-radius: 6px; }
+    .hbar.good { background: #2e7d46; }
+    .hbar.target { background: repeating-linear-gradient(45deg, #bcd8c2 0 6px, #dcefe1 6px 12px); }
+    .hbar-value { font-weight: 800; font-size: .95rem; }
+    .stat-note { margin: 6px 0 4px; color: var(--muted); font-size: .92rem; }
+
+    .sorter-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 16px 0 4px;
+    }
+    .sorter-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border: 1px solid #d9e2da;
+      border-radius: 999px;
+      padding: 7px 14px 7px 10px;
+      background: rgba(255,255,255,.65);
+      color: var(--ink);
+      font: inherit;
+      font-size: .93rem;
+      font-weight: 650;
+      line-height: 1.25;
+      cursor: pointer;
+      transition: background .18s ease, border-color .18s ease, color .18s ease, box-shadow .18s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .sorter-chip::before {
+      content: "";
+      flex: none;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      border: 1.5px solid #b9c8bc;
+      background: transparent;
+      transition: background .18s ease, border-color .18s ease;
+    }
+    .sorter-chip:hover { border-color: #2e7d46; }
+    .sorter-chip:active { transform: scale(.97); }
+    .sorter-chip:focus-visible { outline: 2px solid #2e7d46; outline-offset: 2px; }
+    .sorter-chip[aria-pressed="true"] {
+      background: #e7f3ea;
+      border-color: #2e7d46;
+      color: #1d5c33;
+      box-shadow: inset 0 0 0 1px #2e7d46;
+    }
+    .sorter-chip[aria-pressed="true"]::before {
+      border-color: #2e7d46;
+      background: #2e7d46 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/11px no-repeat;
+    }
+
+    .stat-tab { border-top: 1px solid var(--line); }
+    .stat-tab:last-of-type { border-bottom: 1px solid var(--line); }
+    .stat-tab-button {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 15px 2px;
+      border: 0;
+      background: none;
+      color: var(--ink);
+      font: inherit;
+      font-weight: 800;
+      font-size: 1rem;
+      text-align: left;
+      cursor: pointer;
+    }
+    .stat-tab-chevron {
+      flex: none;
+      width: 10px;
+      height: 10px;
+      margin-left: 12px;
+      border-right: 2.2px solid var(--muted);
+      border-bottom: 2.2px solid var(--muted);
+      transform: rotate(45deg);
+      transition: transform .2s ease;
+    }
+    .stat-tab-button[aria-expanded="true"] .stat-tab-chevron { transform: rotate(225deg); }
+    .stat-tab-panel { padding: 2px 2px 16px; }

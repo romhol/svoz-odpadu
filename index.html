@@ -41,6 +41,16 @@
       <section id="always-visible"></section>
 
 
+      <section class="city-stats" aria-labelledby="stats-title">
+        <h2 id="stats-title">Jak si město vede</h2>
+        <p class="yard-note">Od 1. 1. 2026 platí nový systém: poplatek podle skutečné hmotnosti směsného odpadu. Tady je vývoj za uplynulé roky.</p>
+        <div class="stat-tab"><button type="button" class="stat-tab-button" aria-expanded="false">Směsný odpad na obyvatele (kg za rok)<span class="stat-tab-chevron" aria-hidden="true"></span></button><div class="stat-tab-panel" hidden><div class="hbar-chart"><div class="hbar-row"><span class="hbar-label">2021</span><div class="hbar-track"><div class="hbar " style="width:100%"></div></div><span class="hbar-value">215</span></div><div class="hbar-row"><span class="hbar-label">2022</span><div class="hbar-track"><div class="hbar " style="width:95%"></div></div><span class="hbar-value">205</span></div><div class="hbar-row"><span class="hbar-label">2023</span><div class="hbar-track"><div class="hbar " style="width:90%"></div></div><span class="hbar-value">193</span></div><div class="hbar-row"><span class="hbar-label">2024</span><div class="hbar-track"><div class="hbar " style="width:94%"></div></div><span class="hbar-value">202</span></div><div class="hbar-row"><span class="hbar-label">2026</span><div class="hbar-track"><div class="hbar good" style="width:33%"></div></div><span class="hbar-value">≈70</span></div></div><p class="stat-note">Rok 2026 je přepočet z výsledků za leden–srpen po zavedení nového systému. Zákonný limit pro skládkování je letos 150 kg, v roce 2027 klesne na 140 kg.</p></div></div>
+        <div class="stat-tab"><button type="button" class="stat-tab-button" aria-expanded="false">Míra třídění (%)<span class="stat-tab-chevron" aria-hidden="true"></span></button><div class="stat-tab-panel" hidden><div class="hbar-chart"><div class="hbar-row"><span class="hbar-label">2021</span><div class="hbar-track"><div class="hbar " style="width:52%"></div></div><span class="hbar-value">31 %</span></div><div class="hbar-row"><span class="hbar-label">2022</span><div class="hbar-track"><div class="hbar " style="width:53%"></div></div><span class="hbar-value">32 %</span></div><div class="hbar-row"><span class="hbar-label">2023</span><div class="hbar-track"><div class="hbar " style="width:62%"></div></div><span class="hbar-value">37 %</span></div><div class="hbar-row"><span class="hbar-label">2024</span><div class="hbar-track"><div class="hbar good" style="width:72%"></div></div><span class="hbar-value">43 %</span></div><div class="hbar-row"><span class="hbar-label">cíl 2025</span><div class="hbar-track"><div class="hbar target" style="width:100%"></div></div><span class="hbar-value">60 %</span></div></div><p class="stat-note">Zákon požaduje od roku 2025 alespoň 60 %, od roku 2030 pak 65 %.</p></div></div>
+        <div class="stat-tab"><button type="button" class="stat-tab-button" aria-expanded="false">Poplatek za odpad (Kč na osobu a rok)<span class="stat-tab-chevron" aria-hidden="true"></span></button><div class="stat-tab-panel" hidden><div class="hbar-chart"><div class="hbar-row"><span class="hbar-label">2022</span><div class="hbar-track"><div class="hbar " style="width:65%"></div></div><span class="hbar-value">550 Kč</span></div><div class="hbar-row"><span class="hbar-label">2025</span><div class="hbar-track"><div class="hbar " style="width:100%"></div></div><span class="hbar-value">850 Kč</span></div><div class="hbar-row"><span class="hbar-label">2026 min.</span><div class="hbar-track"><div class="hbar good" style="width:85%"></div></div><span class="hbar-value">720 Kč</span></div></div><p class="stat-note">Od roku 2026 se platí podle skutečné hmotnosti směsného odpadu, 6 Kč/kg. Kdo dobře třídí, zaplatí jen minimum 720 Kč, tedy méně než v roce 2025.</p></div></div>
+        <p class="stat-source">Zdroje: <a href="https://visoh2.mzp.cz" target="_blank" rel="noopener">VISOH2 (MŽP)</a> – obecní indikátory, <a href="https://www.brumov-bylnice.cz/e_download.php?file=/data/editor/759cs_2.pdf&original=Souhrn%20v%C3%BDsledk%C5%AF%20odpadov%C3%A9ho%20hospod%C3%A1%C5%99stv%C3%AD%20za%201.%E2%80%938.%202026.pdf" target="_blank" rel="noopener">prezentace města pro zastupitelstvo 16. 9. 2026</a>, vyhlášky města o místním poplatku.</p>
+      </section>
+
+
       <section class="sorter" aria-labelledby="sorter-title">
         <h2 id="sorter-title">Jsem třídič</h2>
         <p class="yard-note">Zaklikejte komodity, které doma poctivě třídíte, a uvidíte, jak si stojíte.</p>
@@ -59,7 +69,6 @@
           <div class="sorter-emoji" id="sorter-emoji"></div>
           <p class="sorter-title" id="sorter-title-text"></p>
           <p class="sorter-text" id="sorter-text"></p>
-          <p class="sorter-tip" id="sorter-tip"></p>
         </div>
       </section>
 
@@ -70,10 +79,9 @@
     </main>
 
     <footer>
-      <p>Tato aplikace byla vytvořena pomocí AI. Autorem je <a href="https://www.romanholba.cz" target="_blank" rel="noopener">Roman Holba</a>, který není zakladatelem pivovaru.</p>
+      <p>Tato aplikace byla vytvořena pomocí AI. Autorem je <a href="https://www.romanholba.cz" target="_blank" rel="noopener">Roman Holba</a>.</p>
       <p>Aplikace není zakázkou města Brumov-Bylnice ani jeho oficiálním informačním kanálem. Všechna použitá data pocházejí z volně dostupných údajů.</p>
       <p>Autor nenese žádnou odpovědnost za správnost termínů svozu. Rozhodující jsou vždy informace zveřejněné <a href="https://www.brumov-bylnice.cz/cs/mesto/odpadove-hospodarstvi/rychle-informace-pro-obcany/" target="_blank" rel="noopener">městem Brumov-Bylnice</a>.</p>
-      <p>Stránka používá anonymní statistiky návštěvnosti bez cookies (GoatCounter).</p>
       <p>Poslední aktualizace: 28. prosince 2026</p>
     </footer>
   </div>
