@@ -905,3 +905,31 @@
       .service { gap: 16px; }
       .service-icon { width: 52px; height: 52px; border-radius: 14px; padding: 10px; }
     }
+
+    .test-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin: 14px 0 0;
+      padding: 6px 14px 6px 12px;
+      border: 1px solid #f3d9b8;
+      border-radius: 999px;
+      background: #fff6ea;
+      color: #8a5a12;
+      font-size: .85rem;
+      font-weight: 750;
+    }
+    .test-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #f59e0b;
+      animation: test-pulse 1.6s ease-in-out infinite;
+    }
+    @keyframes test-pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245,158,11,.45); }
+      50% { box-shadow: 0 0 0 7px rgba(245,158,11,0); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .test-dot { animation: none; }
+    }
