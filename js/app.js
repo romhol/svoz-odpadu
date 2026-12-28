@@ -341,6 +341,23 @@
       }
     }
 
+
+    let lastTrackedSearch = '';
+    function trackAddressSearch(schedule) {
+      const key = (selectedStreet ? selectedStreet.name : '') + '|' + (selectedCp || '') + '|' + schedule;
+      if (key === lastTrackedSearch) return;
+      lastTrackedSearch = key;
+      let attempts = 0;
+      const send = () => {
+        if (window.goatcounter && window.goatcounter.count) {
+          window.goatcounter.count({ path: 'vyhledani-adresy-' + schedule, event: true });
+        } else if (++attempts < 20) {
+          setTimeout(send, 500);
+        }
+      };
+      send();
+    }
+
     function applyAddress(item, cp, rewriteInput = false) {
       selectedStreet = item;
       selectedCp = cp || null;
@@ -387,6 +404,7 @@
       addressStatus.innerHTML = escapeHtml(addressLabel()) +
         ' <span class="detail">· ' + escapeHtml(detail) + '</span>';
       renderResults(resolved.schedule);
+      trackAddressSearch(resolved.schedule);
     }
 
     function chooseSuggestion(item) {
