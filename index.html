@@ -43,14 +43,17 @@
 
       <section class="sorter" aria-labelledby="sorter-title">
         <h2 id="sorter-title">Jsem třídič</h2>
-        <p class="yard-note">Posuňte slider podle toho, co všechno doma třídíte, a uvidíte, jak si stojíte.</p>
-        <div class="sorter-slider">
-          <input id="sorter-range" type="range" min="0" max="6" step="1" value="2"
-                 aria-label="Co všechno třídím">
-          <div class="sorter-ticks" id="sorter-ticks" aria-hidden="true">
-            <span>Nic</span><span>Plasty</span><span>+ Papír</span><span>+ Sklo</span>
-            <span>+ Bio</span><span>+ Kovy</span><span>Vše</span>
-          </div>
+        <p class="yard-note">Zaklikejte komodity, které doma poctivě třídíte, a uvidíte, jak si stojíte.</p>
+        <div class="sorter-chips" id="sorter-chips">
+            <button type="button" class="sorter-chip" aria-pressed="false">Plasty</button>
+            <button type="button" class="sorter-chip" aria-pressed="false">Papír</button>
+            <button type="button" class="sorter-chip" aria-pressed="false">Sklo</button>
+            <button type="button" class="sorter-chip" aria-pressed="false">Bioodpad</button>
+            <button type="button" class="sorter-chip" aria-pressed="false">Kovy a plechovky</button>
+            <button type="button" class="sorter-chip" aria-pressed="false">Nápojové kartony</button>
+            <button type="button" class="sorter-chip" aria-pressed="false">Elektro a baterie</button>
+            <button type="button" class="sorter-chip" aria-pressed="false">Nebezpečný odpad</button>
+            <button type="button" class="sorter-chip" aria-pressed="false">Textil</button>
         </div>
         <div class="sorter-result" aria-live="polite">
           <div class="sorter-emoji" id="sorter-emoji"></div>

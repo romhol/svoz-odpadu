@@ -1477,40 +1477,41 @@
 
 
     const SORTER_LEVELS = [
-      { emoji: '\u{1F5D1}\uFE0F', title: 'Zatím netřídím',
-        text: 'Všechno končí v popelnici na směsný odpad. Přitom víc než polovinu obsahu běžné popelnice tvoří věci, které se dají vytřídit a znovu použít.',
-        tip: 'Začněte jednoduše: plasty a nápojové kartony do žlutého kontejneru. Svoz je každou středu.' },
-      { emoji: '\u{1F331}', title: 'Začínající třídič',
-        text: 'Plasty třídíte, to je dobrý start. Z vytříděných PET lahví vznikají třeba fleecové mikiny nebo nové lahve.',
-        tip: 'Přidejte papír do modrého kontejneru, vyváží se každý čtvrtek. Krabice předem rozložte, ušetříte místo.' },
-      { emoji: '\u{1F33F}', title: 'Slušný třídič',
-        text: 'Plasty a papír máte zvládnuté. Papír se dá recyklovat až sedmkrát, než se vlákna příliš zkrátí.',
-        tip: 'Další krok je sklo: barevné a bílé zvlášť. Sklo se dá recyklovat donekonečna, aniž by ztratilo kvalitu.' },
-      { emoji: '\u{1F333}', title: 'Pokročilý třídič',
-        text: 'Plasty, papír i sklo třídíte. Jedna recyklovaná skleněná lahev ušetří energii na několik hodin svícení.',
-        tip: 'Přidejte bioodpad do hnědého kontejneru, svoz je každý pátek. Bioodpad tvoří až třetinu směsného odpadu a v popelnici zbytečně hnije.' },
-      { emoji: '\u{1F3C5}', title: 'Skvělý třídič',
-        text: 'Třídíte i bioodpad, takže vaše popelnice už skoro nemá co vyvážet. Z bioodpadu vzniká kompost, který se vrací do půdy.',
-        tip: 'Zbývají kovy a nápojové plechovky, patří ke plastům do žlutého kontejneru. Hliník se recyklací šetří až 95 % energie oproti výrobě z rudy.' },
-      { emoji: '\u{1F3C6}', title: 'Mistr třídění',
-        text: 'Plasty, papír, sklo, bio i kovy máte v malíku. Takhle třídí jen menšina domácností.',
-        tip: 'Poslední krok: nebezpečný odpad a elektrospotřebiče na sběrný dvůr nebo mobilní svoz, nikdy do popelnice.' },
-      { emoji: '\u{1F451}', title: 'Král třídičů',
-        text: 'Třídíte úplně všechno včetně nebezpečného odpadu a elektra. Vaše popelnice na směsný odpad je skoro prázdná a město i příroda vám děkují.',
-        tip: 'Už jen vydržet. A když si nejste jistí, kam co patří, mrkněte do sekce tříděného odpadu výš na této stránce.' }
+      { max: 0, emoji: '\u{1F5D1}\uFE0F', title: 'Špatný třídič',
+        text: 'Netřídíte nic, všechno končí v jedné popelnici. To je jako hospodář, který celou úrodu nahází na jeden vůz a vysype ji do příkopy.',
+        tip: 'Musíte to zlepšit. Začněte plasty a papírem, to zvládne každý.' },
+      { max: 2, emoji: '\u{1F331}', title: 'Slabý třídič',
+        text: 'Třídíte jen něco málo. Jako když sedlák sklidí jen brambory a zbytek pole nechá ladem.',
+        tip: 'Přidejte aspoň sklo a bioodpad, popelnice hned znatelně zhubne.' },
+      { max: 4, emoji: '\u{1F33F}', title: 'Průměrný třídič',
+        text: 'Základ máte, ale pořád vám něco utíká. Jako hospodyně, která zavaří okurky, ale jablka nechá hnít pod stromem.',
+        tip: 'Mrkněte, co vám v seznamu chybí, a přidejte jednu komoditu týdně.' },
+      { max: 6, emoji: '\u{1F333}', title: 'Dobrý třídič',
+        text: 'Třídíte většinu toho, co jde. Jako hospodář, který má sýpku plnou a nic u něj nepřijde nazmar.',
+        tip: 'Už jen doladit zbytek, třeba elektro a nebezpečný odpad na sběrný dvůr.' },
+      { max: 8, emoji: '\u{1F3C5}', title: 'Skvělý třídič',
+        text: 'Skoro všechno třídíte poctivě. Takhle hospodaří jen málokdo, vaše popelnice je skoro prázdná.',
+        tip: 'Chybí vám poslední kousek do dokonalosti. Zvládnete i ten?' },
+      { max: 9, emoji: '\u{1F451}', title: 'Král třídičů',
+        text: 'Třídíte úplně všechno. Jako starý sedlák, u kterého se zužitkovalo všechno, od slámy po hnůj, a nic se nevyhodilo.',
+        tip: 'Jen tak dál. A naučte to i sousedy, dobrý příklad táhne víc než vyhláška.' }
     ];
 
     function renderSorter() {
-      const range = document.getElementById('sorter-range');
-      const level = SORTER_LEVELS[Number(range.value)];
+      const count = document.querySelectorAll('#sorter-chips .sorter-chip[aria-pressed="true"]').length;
+      const level = SORTER_LEVELS.find(item => count <= item.max);
       document.getElementById('sorter-emoji').textContent = level.emoji;
-      document.getElementById('sorter-title-text').textContent = level.title;
+      document.getElementById('sorter-title-text').textContent =
+        level.title + ' (' + count + ' z 9)';
       document.getElementById('sorter-text').textContent = level.text;
       document.getElementById('sorter-tip').textContent = level.tip;
-      document.querySelectorAll('#sorter-ticks span').forEach((tick, i) =>
-        tick.classList.toggle('active', i === Number(range.value)));
     }
-    document.getElementById('sorter-range').addEventListener('input', renderSorter);
+    document.getElementById('sorter-chips').addEventListener('click', event => {
+      const chip = event.target.closest('.sorter-chip');
+      if (!chip) return;
+      chip.setAttribute('aria-pressed', String(chip.getAttribute('aria-pressed') !== 'true'));
+      renderSorter();
+    });
     renderSorter();
 
     document.getElementById('always-visible').innerHTML = sortedWasteHtml() + collectionYardHtml() + mobileCollectionHtml() + scrapyardHtml();
