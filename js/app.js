@@ -1287,18 +1287,22 @@
       }
     });
 
-    // pointerdown/mousedown proběhne před blur, takže výběr na mobilu i desktopu nezmizí.
+    // Výběr až při puštění prstu/myši bez posunu, aby šlo v seznamu na mobilu scrollovat.
+    let suggestionPointer = null;
     suggestions.addEventListener('pointerdown', event => {
       const itemElement = event.target.closest('.suggestion');
-      if (!itemElement) return;
-      event.preventDefault();
-      const item = currentMatches[Number(itemElement.dataset.index)];
-      if (item) chooseSuggestion(item);
+      suggestionPointer = itemElement
+        ? { index: Number(itemElement.dataset.index), x: event.clientX, y: event.clientY }
+        : null;
     });
-
-    suggestions.addEventListener('mousedown', event => {
-      if (event.target.closest('.suggestion')) event.preventDefault();
+    suggestions.addEventListener('pointerup', event => {
+      if (!suggestionPointer) return;
+      const moved = Math.hypot(event.clientX - suggestionPointer.x, event.clientY - suggestionPointer.y);
+      const item = currentMatches[suggestionPointer.index];
+      suggestionPointer = null;
+      if (moved < 10 && item) chooseSuggestion(item);
     });
+    suggestions.addEventListener('pointercancel', () => { suggestionPointer = null; });
 
     document.addEventListener('pointerdown', event => {
       if (!event.target.closest('.field')) closeSuggestions();

@@ -145,6 +145,9 @@
       left: 0;
       max-height: min(430px, 62vh);
       overflow-y: auto;
+      overscroll-behavior: contain;
+      touch-action: pan-y;
+      -webkit-overflow-scrolling: touch;
       margin: 0;
       padding: 6px;
       list-style: none;
