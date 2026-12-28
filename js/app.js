@@ -1,6 +1,13 @@
 'use strict';
 
-    const CITY_WASTE_URL = 'https://www.brumov-bylnice.cz/cs/mesto/odpadove-hospodarstvi/prehled-svozu-odpadu-pro-obcany/';
+
+    const ICONS = {
+      pin: '<svg class="contact-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>',
+      phone: '<svg class="contact-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>',
+      mail: '<svg class="contact-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>'
+    };
+
+    const CITY_WASTE_URL = 'https://www.brumov-bylnice.cz/cs/mesto/odpadove-hospodarstvi/harmonogram-svozu-smesneho-komunalniho-odpadu-2027/';
     const CITY_PHONE = '+420 577 305 114';
     const STORAGE_KEY = 'svoz-odpadu-brumov-bylnice-2027-adresa-v2';
     const OLD_STORAGE_KEY = 'svoz-odpadu-brumov-bylnice-2027-adresa';
@@ -1063,6 +1070,7 @@
         '</div>' +
         '<div>' +
           '<h2 id="service-title">Online přehled vývozu pro občany</h2>' +
+          '<p class="muniport-logo"><img src="https://www.brumov-bylnice.cz/data/editor/761cs_2.png?gcm_date=1790920327" alt="Muniport" loading="lazy"></p>' +
           '<a href="https://www.brumov-bylnice.cz/cs/mesto/odpadove-hospodarstvi/prehled-svozu-odpadu-pro-obcany/" target="_blank" rel="noopener">Jak na to \u2192</a>' +
         '</div>' +
       '</section>';
@@ -1129,10 +1137,10 @@
         '<div class="yard-grid">' +
           '<div class="yard-contact">' +
             '<h3>Kontakt</h3>' +
-            '<p><a href="https://www.google.com/maps/search/?api=1&amp;query=' +
+            '<p class="contact-line">' + ICONS.pin + '<a href="https://www.google.com/maps/search/?api=1&amp;query=' +
               encodeURIComponent('Sběrný dvůr Družba 1217, 763 31 Brumov-Bylnice') +
               '" target="_blank" rel="noopener">Družba 1217, 763 31 Brumov-Bylnice</a></p>' +
-            '<p>Telefon obsluhy: <a href="tel:+420602684750">602 684 750</a></p>' +
+            '<p class="contact-line">' + ICONS.phone + '<span>Telefon obsluhy: <a href="tel:+420602684750">602 684 750</a></span></p>' +
           '</div>' +
           '<div>' +
             '<h3>Otevírací hodiny</h3>' +
@@ -1428,11 +1436,11 @@
         '<div class="yard-grid">' +
           '<div class="yard-contact">' +
             '<h3>Kontakt</h3>' +
-            '<p><a href="https://www.google.com/maps/search/?api=1&amp;query=' +
+            '<p class="contact-line">' + ICONS.pin + '<a href="https://www.google.com/maps/search/?api=1&amp;query=' +
               encodeURIComponent('Metalšrot Tlumačov Nádražní, 763 31 Brumov-Bylnice') +
               '" target="_blank" rel="noopener">Nádražní, 763 31 Brumov-Bylnice</a></p>' +
-            '<p>Telefon: <a href="tel:+420577330539">577 330 539</a>, mobil: <a href="tel:+420606022856">606 022 856</a></p>' +
-            '<p>E-mail: <a href="mailto:brumov@metalsrot.cz">brumov@metalsrot.cz</a></p>' +
+            '<p class="contact-line">' + ICONS.phone + '<span>Telefon: <a href="tel:+420577330539">577 330 539</a>, mobil: <a href="tel:+420606022856">606 022 856</a></span></p>' +
+            '<p class="contact-line">' + ICONS.mail + '<span>E-mail: <a href="mailto:brumov@metalsrot.cz">brumov@metalsrot.cz</a></span></p>' +
           '</div>' +
           '<div>' +
             '<h3>Otevírací hodiny</h3>' +
