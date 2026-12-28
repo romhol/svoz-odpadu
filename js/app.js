@@ -1478,22 +1478,22 @@
 
     const SORTER_LEVELS = [
       { max: 0, emoji: '\u{1F5D1}\uFE0F', title: 'Špatný třídič',
-        text: 'Netřídíte nic, všechno končí v jedné popelnici. To je jako hospodář, který celou úrodu nahází na jeden vůz a vysype ji do příkopy.',
-        tip: 'Musíte to zlepšit. Začněte plasty a papírem, to zvládne každý.' },
+        text: 'Netřídíte nic, takže všechno platíte dvakrát: jednou v ceně výrobku a podruhé za jeho odvoz a uložení na skládku. Přitom víc než polovina obsahu běžné popelnice se dá znovu použít.',
+        tip: 'Musíte to zlepšit. Začněte plasty a papírem, kontejnery máte kousek od domu.' },
       { max: 2, emoji: '\u{1F331}', title: 'Slabý třídič',
-        text: 'Třídíte jen něco málo. Jako když sedlák sklidí jen brambory a zbytek pole nechá ladem.',
-        tip: 'Přidejte aspoň sklo a bioodpad, popelnice hned znatelně zhubne.' },
+        text: 'Třídíte jen něco málo. V popelnici vám dál končí věci, ze kterých mohly být nové výrobky, a město za jejich uložení platí z poplatků nás všech.',
+        tip: 'Přidejte sklo a bioodpad. Bioodpad tvoří až třetinu popelnice a na skládce zbytečně hnije a páchne.' },
       { max: 4, emoji: '\u{1F33F}', title: 'Průměrný třídič',
-        text: 'Základ máte, ale pořád vám něco utíká. Jako hospodyně, která zavaří okurky, ale jablka nechá hnít pod stromem.',
-        tip: 'Mrkněte, co vám v seznamu chybí, a přidejte jednu komoditu týdně.' },
+        text: 'Základ máte. Věděli jste, že z vytříděných PET lahví vznikají fleecové mikiny a z papíru se dá vyrobit nový až sedmkrát? Každý kilogram v kontejneru je kilogram, který nemusí na skládku.',
+        tip: 'Mrkněte, co vám v seznamu chybí. Kovy a plechovky patří ke plastům, nic navíc vás to nestojí.' },
       { max: 6, emoji: '\u{1F333}', title: 'Dobrý třídič',
-        text: 'Třídíte většinu toho, co jde. Jako hospodář, který má sýpku plnou a nic u něj nepřijde nazmar.',
-        tip: 'Už jen doladit zbytek, třeba elektro a nebezpečný odpad na sběrný dvůr.' },
+        text: 'Třídíte většinu toho, co jde. Sklo se recykluje donekonečna a z bioodpadu je kompost, který byste jinak kupovali v pytlích v hobby marketu.',
+        tip: 'Elektro a baterie patří na sběrný dvůr. Starý mobil v šuplíku je malý důl na vzácné kovy.' },
       { max: 8, emoji: '\u{1F3C5}', title: 'Skvělý třídič',
-        text: 'Skoro všechno třídíte poctivě. Takhle hospodaří jen málokdo, vaše popelnice je skoro prázdná.',
-        tip: 'Chybí vám poslední kousek do dokonalosti. Zvládnete i ten?' },
+        text: 'Skoro všechno třídíte poctivě. Hliníková plechovka se recyklací vyrobí s 95% úsporou energie oproti nové, a za železo a barevné kovy vám v kovošrotu dokonce zaplatí.',
+        tip: 'Chybí vám poslední kousek. Nebezpečný odpad a textil mají taky svoje místo.' },
       { max: 9, emoji: '\u{1F451}', title: 'Král třídičů',
-        text: 'Třídíte úplně všechno. Jako starý sedlák, u kterého se zužitkovalo všechno, od slámy po hnůj, a nic se nevyhodilo.',
+        text: 'Třídíte úplně všechno. Vaše popelnice je skoro prázdná, suroviny se vracejí do oběhu místo na skládku a město i příroda vám děkují.',
         tip: 'Jen tak dál. A naučte to i sousedy, dobrý příklad táhne víc než vyhláška.' }
     ];
 
