@@ -1224,8 +1224,8 @@
         '</article>' +
         '<div class="term-heading"><h2 class="section-title">Další termíny v roce 2027</h2>' +
           '<div class="carousel-controls">' +
-            '<button type="button" data-carousel="-1" aria-label="Předchozí termíny">‹</button>' +
-            '<button type="button" data-carousel="1" aria-label="Další termíny">›</button>' +
+            '<button type="button" data-carousel="-1" aria-label="Předchozí termíny"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>' +
+            '<button type="button" data-carousel="1" aria-label="Další termíny"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 5.5 6.5 6.5-6.5 6.5"/></svg></button>' +
           '</div></div>' +
         '<div class="term-carousel" aria-label="Další termíny svozu v roce 2027">' + following.map(term =>
           '<article class="term-row' + (term.notes.length ? ' has-note" tabindex="0" role="button" aria-expanded="false" aria-label="Zobrazit poznámku k termínu ' + escapeHtml(formatShortDate(term.date)) + '" data-notes="' + encodeURIComponent(term.notes.map(note => note.text).join('\n')) : '') + '">' +

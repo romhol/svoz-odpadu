@@ -304,30 +304,32 @@
       align-items: center;
       justify-content: space-between;
       gap: 16px;
+      margin: 38px 0 12px;
     }
 
-    .term-heading .section-title { margin-bottom: 12px; }
+    .term-heading .section-title { margin: 0 2px; }
 
     .carousel-controls {
       display: flex;
       gap: 6px;
-      margin-bottom: 12px;
     }
 
     .carousel-controls button {
       width: 36px;
       height: 36px;
-      border: 1px solid var(--line);
+      display: grid;
+      place-items: center;
+      padding: 0;
+      border: 1px solid #1a1a1a;
       border-radius: 50%;
-      background: var(--surface);
-      color: var(--red);
+      background: #1a1a1a;
+      color: #fff;
       font: inherit;
-      font-size: 1.1rem;
       font-weight: 800;
       cursor: pointer;
     }
 
-    .carousel-controls button:hover { background: var(--red-soft); }
+    .carousel-controls button:hover { background: #333; }
 
     .term-carousel {
       display: flex;
