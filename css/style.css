@@ -233,6 +233,8 @@
     .relative { margin: 12px 0 0; color: var(--muted); font-size: 1.05rem; }
 
     .notes { margin-top: 16px; }
+    .verify-link { margin: 14px 0 0; text-align: center; font-size: .9rem; }
+    .verify-link a { color: var(--red); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
     .note { margin: 6px 0; font-weight: 700; }
     .note::before { content: "— "; color: var(--red); }
     .note.warning { color: #7a5200; }

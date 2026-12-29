@@ -1220,6 +1220,7 @@
           '<span class="date">' + escapeHtml(formatDayMonthYear(main.date)) + '</span></h2>' +
           '<p class="relative">' + escapeHtml(relativeLabel(main.date)) + '</p>' +
           notesHtml(main.notes) +
+          '<p class="verify-link"><a href="https://www.brumov-bylnice.cz/cs/mesto/odpadove-hospodarstvi/harmonogram-svozu-smesneho-komunalniho-odpadu-2027/" target="_blank" rel="noopener">Ověřit</a></p>' +
         '</article>' +
         '<div class="term-heading"><h2 class="section-title">Další termíny v roce 2027</h2>' +
           '<div class="carousel-controls">' +
