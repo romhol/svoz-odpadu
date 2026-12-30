@@ -35,7 +35,7 @@
     <header>
       <h1>Kdy je svoz odpadu?</h1>
       <p class="test-chip"><span class="test-dot" aria-hidden="true"></span>Testovací verze</p>
-      <p class="intro">Napište adresu. U bytových domů stačí číslo popisné, typ domu rozpozná aplikace sama.</p>
+      <p class="intro">Napište vaši adresu, kde má proběhnout svoz, a dozvíte se jeho termín.</p>
     </header>
 
     <main>
@@ -43,7 +43,7 @@
         <label for="address-input">Adresa</label>
         <div class="field">
           <div class="input-wrap">
-            <input id="address-input" type="text" autocomplete="off" autocapitalize="words" spellcheck="false"
+            <input id="address-input" type="text" enterkeyhint="search" autocomplete="off" autocapitalize="words" spellcheck="false"
                    placeholder="Např. Družba 1198" role="combobox" aria-autocomplete="list"
                    aria-expanded="false" aria-controls="suggestions" aria-activedescendant="">
             <button id="clear-address" class="clear-button" type="button" aria-label="Smazat adresu" hidden>×</button>

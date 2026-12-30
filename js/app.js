@@ -143,7 +143,7 @@
       { id: 7013758543, place: "U Vodárny", part: "Brumov", lat: 49.0944102, lon: 18.0330598, materials: ["Plast", "Papír", "Sklo", "Nápojové kartony"] },
       { id: 11824694888, place: "Družba × 1. května", part: "Brumov", lat: 49.0833238, lon: 18.0211408, materials: ["Plast", "Papír", "Sklo", "Nápojové kartony"] },
       { id: 7221958086, place: "Družba × 1. května", part: "Brumov", lat: 49.0856695, lon: 18.0227838, materials: ["Plast", "Papír", "Sklo", "Nápojové kartony"] },
-      { id: 7249415229, place: "Družba × Školní", part: "Brumov", lat: 49.0866979, lon: 18.0214875, materials: ["Plast", "Papír", "Sklo", "Nápojové kartony", "Elektro"] },
+      { id: 7249415229, place: "Družba × Školní", part: "Brumov", lat: 49.0866979, lon: 18.0214875, materials: ["Plast", "Papír", "Sklo", "Nápojové kartony"] },
       { id: 11824694897, place: "Družba × Školní", part: "Brumov", lat: 49.087268, lon: 18.0222519, materials: ["Plast", "Papír", "Bioodpad"] },
       { id: 7013771552, place: "Fr. Louckého", part: "Brumov", lat: 49.0910249, lon: 18.0238146, materials: ["Plast", "Papír", "Sklo", "Nápojové kartony"] },
       { id: 7249415556, place: "Hodňov", part: "Brumov", lat: 49.0906326, lon: 18.0252803, materials: ["Plast", "Papír", "Sklo", "Nápojové kartony"] },
@@ -170,7 +170,13 @@
       { id: 11627119921, place: "Sidonie – jižní část", part: "Sidonie", lat: 49.0532813, lon: 18.0842811, materials: ["Plast", "Papír", "Sklo", "Nápojové kartony"] },
       { id: 11627191078, place: "Sidonie – severní část", part: "Sidonie", lat: 49.0548186, lon: 18.0879209, materials: ["Plast", "Sklo"] },
       { id: 9093770418, place: "Svatý Štěpán – jižní část", part: "Svatý Štěpán", lat: 49.0428935, lon: 18.0273896, materials: ["Plast", "Papír", "Sklo"] },
-      { id: 14520027662, place: "Svatý Štěpán – severní část", part: "Svatý Štěpán", lat: 49.0468467, lon: 18.0301318, materials: [] }
+      { id: 14520027662, place: "Svatý Štěpán – severní část", part: "Svatý Štěpán", lat: 49.0468467, lon: 18.0301318, materials: [] },
+      { id: -1, place: "Družba 1217 (sběrný dvůr)", part: "Brumov", lat: 49.08669, lon: 18.0206, materials: ["Elektro"] },
+      { id: -2, place: "Mýto 178", part: "Brumov", lat: 49.07636, lon: 18.01449, materials: ["Elektro"] },
+      { id: -3, place: "Bylnice 128 (u smíšeného zboží)", part: "Svatý Štěpán", lat: 49.05859, lon: 18.0274, materials: ["Elektro"] },
+      { id: -4, place: "Sidonie 135", part: "Sidonie", lat: 49.04559, lon: 18.0785, materials: ["Elektro"] },
+      { id: -5, place: "Sidonie 9", part: "Sidonie", lat: 49.03225, lon: 18.05426, materials: ["Elektro"] },
+
     ];
 
     const input = document.getElementById('address-input');
@@ -823,6 +829,22 @@
           'plastové sáčky a obaly',
           'kamení a zemina'
         ]
+      },
+      'Elektroodpad a baterie': {
+        yes: [
+          'drobné elektrozařízení do rozměru vhozu 51 × 36 × 40 cm',
+          'mobilní telefony, kalkulačky, rádia a přehrávače',
+          'drobné kuchyňské spotřebiče, fény a mixéry',
+          'elektronické hračky a hobby nářadí',
+          'baterie a akumulátory'
+        ],
+        no: [
+          'televizory a monitory',
+          'zářivky a úsporné žárovky',
+          'lednice, pračky a jiné velké spotřebiče',
+          'autobaterie',
+          'spotřebiče větší než vhoz kontejneru'
+        ]
       }
     };
 
@@ -835,7 +857,9 @@
           '<div class="sorting-yes"><h4>✓ Co sem patří</h4>' + list(guide.yes) + '</div>' +
           '<div class="sorting-no"><h4>× Co sem nepatří</h4>' + list(guide.no) + '</div>' +
         '</div>' +
-        '<p class="sorting-note">Obaly vyprázdněte a pokud možno sešlápněte. Rozhodující je označení konkrétního kontejneru.</p>' +
+        (['Plast, nápojové kartony a plechovky', 'Papír a lepenka'].includes(category.title)
+          ? '<p class="sorting-note">Obaly vyprázdněte a pokud možno sešlápněte. Rozhodující je označení konkrétního kontejneru.</p>'
+          : '') +
       '</div>';
     }
 
@@ -846,7 +870,8 @@
         { title: 'Papír a lepenka', description: 'Každý čtvrtek', color: '#1769c2', pastel: '#e7f0fb', term: nextWeekly(4), materials: ['Papír'], note: 'Stanoviště z OpenStreetMap, kde je uveden papír. Seznam nemusí být úplný.' },
         { title: 'Barevné sklo', description: 'První středa v sudém týdnu měsíce', color: '#16834b', pastel: '#e5f3eb', term: nextMonthlyGlass(3), materials: ['Sklo'], note: 'OpenStreetMap nerozlišuje barevné a bílé sklo, proto jsou uvedená všechna stanoviště se sklem. Seznam nemusí být úplný.' },
         { title: 'Bílé sklo', description: 'První čtvrtek v sudém týdnu měsíce', color: '#c9cfcb', pastel: '#f7f7f4', term: nextMonthlyGlass(4), materials: ['Sklo'], note: 'OpenStreetMap nerozlišuje bílé a barevné sklo, proto jsou uvedená všechna stanoviště se sklem. Seznam nemusí být úplný.' },
-        { title: 'Bioodpad', description: 'Každý pátek', color: '#7a4a21', pastel: '#f2e7dc', term: nextWeekly(5, true), materials: ['Bioodpad'], note: 'Stanoviště z OpenStreetMap, kde je uveden bioodpad. Seznam nemusí být úplný.' }
+        { title: 'Bioodpad', description: 'Každý pátek', color: '#7a4a21', pastel: '#f2e7dc', term: nextWeekly(5, true), materials: ['Bioodpad'], note: 'Stanoviště z OpenStreetMap, kde je uveden bioodpad. Seznam nemusí být úplný.' },
+        { title: 'Elektroodpad a baterie', description: 'Červené kontejnery ASEKOL, kdykoli', color: '#c1272d', pastel: '#fbe9e9', term: null, noTermText: '7 stanovišť ve městě', materials: ['Elektro'], note: 'Stanoviště červených kontejnerů podle mapy ASEKOL (cervenekontejnery.cz), ověřeno 30. 12. 2026.' }
       ];
 
       return '<h2 class="section-title">Tříděný odpad</h2>' +
@@ -856,7 +881,7 @@
         '<div class="sorted-list">' + categories.map(category => {
           const heading = '<div><h3><span class="bin-dot" style="background:' + category.color + '"></span>' +
             escapeHtml(category.title) + '</h3><p class="description">' + escapeHtml(category.description) + '</p></div>';
-          if (!category.term) return '<article class="sorted-row" style="background:' + category.pastel + ';box-shadow:inset 5px 0 0 ' + category.color + '">' + heading + '<div class="date">V roce 2027 už není další termín</div>' +
+          if (!category.term) return '<article class="sorted-row" style="background:' + category.pastel + ';box-shadow:inset 5px 0 0 ' + category.color + '">' + heading +  '<div class="date">' + escapeHtml(category.noTermText || 'V roce 2027 už není další termín') + '</div>' +
             '<div class="sorted-actions"><button class="where-button guide-button" type="button" aria-expanded="false">Co sem patří</button>' +
             '<button class="where-button" type="button" aria-expanded="false">Kde najdu</button></div>' +
             stationPanel(category) + sortingPanel(category) + '</article>';
@@ -1178,7 +1203,7 @@
           '<div class="yard-search-field">' +
             '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">' +
             '<circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.8-3.8"></path></svg>' +
-            '<input id="yard-waste-input" type="search" autocomplete="off" placeholder="Např. matrace, pneumatiky, suť…">' +
+            '<input id="yard-waste-input" type="search" enterkeyhint="search" autocomplete="off" placeholder="Např. matrace, pneumatiky, suť…">' +
           '</div>' +
           '<p id="yard-waste-result" class="yard-result" aria-live="polite" hidden></p>' +
         '</div>' +
@@ -1289,6 +1314,7 @@
           const chosen = currentMatches[activeIndex] || currentMatches[0];
           if (chosen) chooseSuggestion(chosen);
         }
+        input.blur();
       } else if (event.key === 'Escape') {
         closeSuggestions();
       }

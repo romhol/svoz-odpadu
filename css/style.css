@@ -725,6 +725,7 @@
       border-radius: 12px;
       padding: 12px 14px;
       background: #fbf7f2;
+      color: var(--ink);
       font: inherit;
       font-weight: 800;
       cursor: pointer;
