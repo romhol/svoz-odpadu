@@ -1154,6 +1154,9 @@
       ];
       return '<section class="collection-yard" aria-labelledby="yard-title">' +
         '<h2 id="yard-title">Sběrný dvůr</h2>' +
+        (todayUtc() <= utcDate(2027, 1, 3)
+          ? '<p class="yard-closed-note">Do 3. ledna 2027 je sběrný dvůr zavřený.</p>'
+          : '') +
         '<p class="yard-note">Sběrné místo slouží pouze občanům Brumova-Bylnice (včetně Svatého Štěpána a Sidonie), při odevzdání je nutné předložit doklad totožnosti.</p>' +
         '<div class="yard-grid">' +
           '<div class="yard-contact">' +

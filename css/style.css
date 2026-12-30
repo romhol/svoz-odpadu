@@ -657,6 +657,7 @@
 
     .collection-yard h2 { margin: 0 0 6px; font-size: 1.45rem; letter-spacing: -.03em; }
     .collection-yard .yard-note { margin: 0 0 18px; color: var(--muted); }
+    .yard-closed-note { margin: 0 0 14px; padding: 10px 14px; border: 1px solid #f0d9a8; border-radius: 12px; background: #fff6e0; color: #7a5200; font-weight: 700; }
 
     .yard-grid {
       display: grid;
