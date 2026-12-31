@@ -762,6 +762,7 @@
           'měkké sáčky od kávy a práškových potravin',
           'nápojové kartony se zbytky potravin a nápojů',
           'novodurové trubky a podlahové krytiny',
+          'konzervy od potravin a krmiva, kovová víčka a ostatní kovové odpady',
           'elektrospotřebiče a baterie'
         ]
       },
@@ -867,6 +868,144 @@
     }
 
 
+
+    const PACKAGING_SYMBOL_GROUPS = [
+      {
+        title: 'Plasty', color: '#d5ae0d', pastel: '#fdf3c4',
+        symbols: [
+          { code: 'PET', number: '1', material: 'polyethylentereftalát', destination: 'Žlutý kontejner', detail: 'Plast, nápojové kartony a plechovky. Prázdný obal pokud možno sešlápněte.' },
+          { code: 'HDPE', number: '2', material: 'tvrdý polyethylen', destination: 'Žlutý kontejner', detail: 'Plast, nápojové kartony a plechovky. Prázdný obal pokud možno sešlápněte.' },
+          { code: 'PVC', number: '3', material: 'polyvinylchlorid', destination: 'Směsný odpad, ne žlutý kontejner', detail: 'Běžný obal z PVC dejte do směsného odpadu. Větší kusy a stavební PVC řešte na sběrném místě.', color: '#b81d24', pastel: '#fdf0f0' },
+          { code: 'LDPE', number: '4', material: 'měkký polyethylen', destination: 'Žlutý kontejner', detail: 'Plast, nápojové kartony a plechovky. Platí pro čisté sáčky a fólie.' },
+          { code: 'PP', number: '5', material: 'polypropylen', destination: 'Žlutý kontejner', detail: 'Plast, nápojové kartony a plechovky. Prázdný obal pokud možno sešlápněte.' },
+          { code: 'PS', number: '6', material: 'polystyren', destination: 'Žlutý kontejner', detail: 'Obalový polystyren v menších kusech. Stavební polystyren do žlutého kontejneru nepatří.' },
+          { code: 'Ostatní', number: '7', material: 'ostatní plasty', destination: 'Žlutý kontejner', detail: 'Platí pro prázdné plastové obaly. Rozhodující je označení konkrétního kontejneru.' }
+        ]
+      },
+      {
+        title: 'Papír', color: '#2a4c90', pastel: '#e3eaf6',
+        symbols: [
+          { code: 'PAP', number: '20', material: 'vlnitá lepenka', destination: 'Modrý kontejner', detail: 'Papír a lepenka. Krabice rozložte, aby nezabíraly místo.' },
+          { code: 'PAP', number: '21', material: 'hladká lepenka', destination: 'Modrý kontejner', detail: 'Papír a lepenka. Mastný nebo mokrý papír sem nepatří.' },
+          { code: 'PAP', number: '22', material: 'papír', destination: 'Modrý kontejner', detail: 'Papír a lepenka. Mastný nebo mokrý papír sem nepatří.' }
+        ]
+      },
+      {
+        title: 'Sklo', color: '#316f2f', pastel: '#e6f0e4',
+        symbols: [
+          { code: 'GL', number: '70', material: 'čiré sklo', destination: 'Bílý kontejner', detail: 'Bílé sklo. Platí pro obalové sklo, ne pro keramiku, zrcadla ani varné sklo.' },
+          { code: 'GL', number: '71', material: 'zelené sklo', destination: 'Zelený kontejner', detail: 'Barevné sklo. Platí pro obalové sklo, ne pro keramiku, zrcadla ani varné sklo.' },
+          { code: 'GL', number: '72', material: 'hnědé sklo', destination: 'Zelený kontejner', detail: 'Barevné sklo. Platí pro obalové sklo, ne pro keramiku, zrcadla ani varné sklo.' }
+        ]
+      },
+      {
+        title: 'Kovy', color: '#505050', pastel: '#eeeeee',
+        symbols: [
+          { code: 'FE', number: '40', material: 'ocel', destination: 'Sběrné místo, ne žlutý kontejner', detail: 'Ocelové konzervy od potravin a krmiva, kovová víčka a ostatní kovové odpady do žluté nádoby v Brumově-Bylnici nepatří. Odevzdejte je na sběrném místě nebo v kovošrotu. Výjimkou je plechovka od nápoje, ta patří do žluté nebo oranžové nádoby společně s plastem.' },
+          { code: 'AL', number: '41', material: 'hliník, také ALU', destination: 'Žlutý kontejner', detail: 'Hliníkové plechovky od nápojů a čistý alobal patří v Brumově-Bylnici do žluté nebo oranžové nádoby společně s plastem a nápojovými kartony. Ostatní kovové odpady odevzdejte na sběrném místě.' }
+        ]
+      },
+      {
+        title: 'Nápojové kartony', color: '#d06915', pastel: '#fbe9d9',
+        symbols: [
+          { code: 'C/PAP', number: '', material: 'kombinovaný nápojový karton', destination: 'Žlutý kontejner', detail: 'V Brumově-Bylnici patří nápojové kartony společně s plastem a plechovkami. Karton vyprázdněte a sešlápněte. Měkké sáčky od kávy sem nepatří.' },
+          { code: 'C/PAP', number: '81', material: 'papír a plast', destination: 'Žlutý kontejner', detail: 'Pokud jde o nápojový karton, v Brumově-Bylnici patří společně s plastem a plechovkami. Karton vyprázdněte a sešlápněte.' },
+          { code: 'C/PAP', number: '84', material: 'papír, plast a hliník', destination: 'Žlutý kontejner', detail: 'Pokud jde o nápojový karton, v Brumově-Bylnici patří společně s plastem a plechovkami. Karton vyprázdněte a sešlápněte.' }
+        ]
+      }
+    ];
+
+    function packagingSymbolSvg(number) {
+      const label = number
+        ? '<text x="50" y="57" text-anchor="middle" font-size="' + (number.length > 1 ? '20' : '24') + '" font-weight="800" fill="currentColor">' + escapeHtml(number) + '</text>'
+        : '';
+      // Tvar značky podle Recycle empty.svg (Inc ru, Wikimedia Commons, CC BY-SA), upravená barva a text.
+      return '<svg viewBox="0 0 100 100" aria-hidden="true">' +
+        '<path d="m32,32 13-22c0,0 5-5 10-1l12,21m5,9 12,23c0,0 2,7-4,9l-25,0m-10,0-26-1c0,0-7-2-5-8l11-21" ' +
+        'fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"></path>' +
+        '<path d="m46,70 15-9v18zM17,40l15-8v18zM57,30l15-8v17z" fill="currentColor"></path>' +
+        label + '</svg>';
+    }
+
+    function packagingLegendHtml() {
+      let symbolIndex = 0;
+      const chips = PACKAGING_SYMBOL_GROUPS.flatMap(group => group.symbols.map(symbol => {
+        const index = symbolIndex++;
+        const color = symbol.color || group.color;
+        const pastel = symbol.pastel || group.pastel;
+        const label = symbol.code + (symbol.number ? ' ' + symbol.number : '');
+        return '<button class="symbol-chip" type="button" aria-pressed="false" data-symbol-index="' + index + '" ' +
+          'style="--symbol-color:' + color + ';--symbol-pastel:' + pastel + '" ' +
+          'aria-label="Značka ' + escapeHtml(label) + ', ' + escapeHtml(symbol.material) + '">' +
+          packagingSymbolSvg(symbol.number) +
+          '<span class="symbol-code">' + escapeHtml(symbol.code) + '</span></button>';
+      })).join('');
+      return '<section class="symbol-legend" aria-label="Značka na obalu">' +
+        '<button class="symbol-toggle" type="button" aria-expanded="false">' +
+          '<span class="symbol-toggle-badge" aria-hidden="true">' + packagingSymbolSvg('') + '</span>' +
+          '<span class="symbol-toggle-text"><strong>Značka na obalu</strong>' +
+          '<span>Nevíte, kam obal patří? Najděte jeho značku.</span></span>' +
+          '<span class="symbol-chevron" aria-hidden="true"></span>' +
+        '</button>' +
+        '<div class="symbol-panel" hidden>' +
+          '<div class="symbol-chips">' + chips +
+          '</div>' +
+          '<p class="symbol-note">Víčko může mít jinou značku než tělo obalu. Silně znečištěný obal nebo obal se zbytky chemikálií do tříděného odpadu nepatří. Rozhodující je označení konkrétního kontejneru.</p>' +
+        '</div>' +
+      '</section>';
+    }
+
+
+    let symbolModalReturnFocus = null;
+
+    function closeSymbolModal() {
+      const modal = document.querySelector('.symbol-modal');
+      if (!modal || modal.hidden) return;
+      modal.hidden = true;
+      document.body.classList.remove('symbol-modal-open');
+      if (symbolModalReturnFocus) symbolModalReturnFocus.focus();
+      symbolModalReturnFocus = null;
+    }
+
+    function openSymbolModal(entry, chip) {
+      let modal = document.querySelector('.symbol-modal');
+      if (!modal) {
+        modal = document.createElement('div');
+        modal.className = 'symbol-modal';
+        modal.hidden = true;
+        document.body.appendChild(modal);
+      }
+      const symbol = entry.symbol;
+      const color = symbol.color || entry.group.color;
+      const pastel = symbol.pastel || entry.group.pastel;
+      const label = symbol.code + (symbol.number ? ' ' + symbol.number : '');
+      const destinationColors = [
+        ['Žlutý', '#f2b705', '#1c1c1e'],
+        ['Modrý', '#1769c2', '#ffffff'],
+        ['Zelený', '#16834b', '#ffffff'],
+        ['Bílý', '#ffffff', '#1c1c1e'],
+        ['Směsný', '#3a3a3c', '#ffffff'],
+        ['Sběrné místo', '#b81d24', '#ffffff']
+      ];
+      const destinationColor = destinationColors.find(item => symbol.destination.startsWith(item[0])) || [null, pastel, '#1c1c1e'];
+      modal.innerHTML =
+        '<div class="symbol-modal-backdrop" data-symbol-close></div>' +
+        '<div class="symbol-modal-card" role="dialog" aria-modal="true" aria-labelledby="symbol-modal-title" ' +
+          'style="--symbol-color:' + color + ';--symbol-pastel:' + pastel + ';--destination-bg:' + destinationColor[1] + ';--destination-text:' + destinationColor[2] + '">' +
+          '<button class="symbol-modal-close" type="button" data-symbol-close aria-label="Zavřít">×</button>' +
+          '<div class="symbol-modal-icon">' + packagingSymbolSvg(symbol.number) +
+            '<span>' + escapeHtml(symbol.code) + '</span></div>' +
+          '<h3 id="symbol-modal-title">' + escapeHtml(label) + '</h3>' +
+          '<p class="symbol-modal-material">' + escapeHtml(symbol.material) + '</p>' +
+          '<p class="symbol-modal-destination">' + escapeHtml(symbol.destination) + '</p>' +
+          '<p class="symbol-modal-detail">' + escapeHtml(symbol.detail) + '</p>' +
+        '</div>';
+      symbolModalReturnFocus = chip;
+      modal.hidden = false;
+      document.body.classList.add('symbol-modal-open');
+      modal.querySelector('.symbol-modal-close').focus();
+    }
+
     function sortedWasteHtml() {
       const categories = [
         { title: 'Plast, nápojové kartony a plechovky', description: 'Každou středu', color: '#f2b705', pastel: '#fff4cf', term: nextWeekly(3), materials: ['Plast', 'Nápojové kartony'], note: 'Stanoviště z OpenStreetMap, kde je uveden plast nebo nápojové kartony. Seznam nemusí být úplný.' },
@@ -877,10 +1016,9 @@
         { title: 'Elektroodpad a baterie', description: 'Červené kontejnery ASEKOL, kdykoli', color: '#c1272d', pastel: '#fbe9e9', term: null, noTermText: '7 stanovišť ve městě', materials: ['Elektro'], note: 'Stanoviště červených kontejnerů podle mapy ASEKOL (cervenekontejnery.cz), ověřeno 30. 12. 2026.' }
       ];
 
-      return '<h2 class="section-title">Tříděný odpad</h2>' +
+      return '<h2 id="trideny" class="section-title">Tříděný odpad</h2>' +
         '<p class="section-intro">Nejbližší termíny svozu z kontejnerových stanovišť.</p>' +
-          '<p id="sorting-result" class="yard-result" aria-live="polite" hidden></p>' +
-        '</div>' +
+        packagingLegendHtml() +
         '<div class="sorted-list">' + categories.map(category => {
           const heading = '<div><h3><span class="bin-dot" style="background:' + category.color + '"></span>' +
             escapeHtml(category.title) + '</h3><p class="description">' + escapeHtml(category.description) + '</p></div>';
@@ -1179,7 +1317,7 @@
         'stavební a demoliční odpad do 100 kg na nemovitost a rok, za úplatu',
         'funkční věci k opětovnému použití \u2013 drobný nábytek, kuchyňské vybavení, nářadí, hračky, sportovní potřeby'
       ];
-      return '<section class="collection-yard" aria-labelledby="yard-title">' +
+      return '<section id="sberne-misto" class="collection-yard" aria-labelledby="yard-title">' +
         '<h2 id="yard-title">Sběrné místo</h2>' +
         (todayUtc() <= utcDate(2027, 1, 3)
           ? '<p class="yard-closed-note">Do 3. ledna 2027 je sběrné místo zavřené.</p>'
@@ -1210,7 +1348,7 @@
           '<p id="yard-waste-result" class="yard-result" aria-live="polite" hidden></p>' +
         '</div>' +
         '<button class="yard-toggle" type="button" aria-expanded="false" aria-controls="yard-accepted-panel">' +
-          '<span>Co zde můžete odložit</span><span class="chevron" aria-hidden="true">\u25be</span>' +
+          '<span>Co zde můžete odložit</span><span class="chevron" aria-hidden="true"></span>' +
         '</button>' +
         '<div id="yard-accepted-panel" class="yard-panel" hidden>' +
           '<ul class="yard-accepted">' + accepted.map(item => '<li>' + item + '</li>').join('') + '</ul>' +
@@ -1271,7 +1409,7 @@
           '<a class="save-calendar-button" data-ics-calendar="' + schedule + '" download="svoz-odpadu-2027-' + fileSlug(addressLabel()) + '.ics" ' +
           'href="data:text/calendar;charset=utf-8,' + encodeURIComponent(calendarIcs(schedule)) + '">Uložit do kalendáře</a>' +
           '<a class="print-calendar-link" download="kalendar-svozu-2027-' + fileSlug(addressLabel()) + '.pdf" ' +
-          'href="#" data-print-calendar="' + schedule + '">Tisk kalendáře</a>' +
+          'href="#" data-print-calendar="' + schedule + '">Uložit v PDF</a>' +
         '</div>' +
         onlineOverviewHtml();
       results.hidden = false;
@@ -1282,6 +1420,9 @@
     });
     document.addEventListener('scroll', closeFloatingTooltip, true);
     window.addEventListener('resize', closeFloatingTooltip);
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape') closeSymbolModal();
+    });
 
     results.addEventListener('keydown', event => {
       const termCard = event.target.closest('.term-row.has-note');
@@ -1428,6 +1569,33 @@
         }
         return;
       }
+
+      if (event.target.closest('[data-symbol-close]')) {
+        closeSymbolModal();
+        return;
+      }
+      const symbolToggle = event.target.closest('.symbol-toggle');
+      if (symbolToggle) {
+        const panel = symbolToggle.closest('.symbol-legend').querySelector('.symbol-panel');
+        const willOpen = panel.hidden;
+        panel.hidden = !willOpen;
+        symbolToggle.setAttribute('aria-expanded', String(willOpen));
+        return;
+      }
+      const symbolChip = event.target.closest('.symbol-chip');
+      if (symbolChip) {
+        const legend = symbolChip.closest('.symbol-legend');
+        const symbols = PACKAGING_SYMBOL_GROUPS.flatMap(group => group.symbols.map(symbol => ({ group, symbol })));
+        const entry = symbols[Number(symbolChip.dataset.symbolIndex)];
+        if (!legend || !entry) return;
+        legend.querySelectorAll('.symbol-chip').forEach(chip => {
+          const selected = chip === symbolChip;
+          chip.classList.toggle('is-selected', selected);
+          chip.setAttribute('aria-pressed', String(selected));
+        });
+        openSymbolModal(entry, symbolChip);
+        return;
+      }
       const yardToggle = event.target.closest('.yard-toggle');
       if (yardToggle) {
         const panel = document.getElementById(yardToggle.getAttribute('aria-controls'));
@@ -1504,7 +1672,7 @@
         '<p class="yard-note">Město jednou ročně pořádá mobilní svoz nebezpečných odpadů a zpětný odběr vysloužilých elektrozařízení. ' +
         'Termín pro rok 2027 zatím není stanoven; poslední svoz proběhl v sobotu 6. června 2026.</p>' +
         '<button class="yard-toggle" type="button" aria-expanded="false" aria-controls="mobile-panel">' +
-          '<span>Co při mobilním svozu vybírají</span><span class="chevron" aria-hidden="true">\u25be</span>' +
+          '<span>Co při mobilním svozu vybírají</span><span class="chevron" aria-hidden="true"></span>' +
         '</button>' +
         '<div id="mobile-panel" class="yard-panel" hidden>' +
           '<div class="yard-grid">' +
@@ -1629,5 +1797,54 @@
     renderSorter();
 
     document.getElementById('always-visible').innerHTML = sortedWasteHtml() + collectionYardHtml() + mobileCollectionHtml() + scrapyardHtml();
+    // Plovoucí menu pro rychlou orientaci na mobilu.
+    (function initFloatingNav() {
+      const nav = document.querySelector('.floating-nav');
+      if (!nav) return;
+      const items = Array.from(nav.querySelectorAll('.floating-nav-item'));
+      const targets = items.map(item => document.getElementById(item.dataset.target)).filter(Boolean);
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      function setActive(id) {
+        items.forEach(item => {
+          const active = item.dataset.target === id;
+          item.classList.toggle('active', active);
+          if (active) item.setAttribute('aria-current', 'true');
+          else item.removeAttribute('aria-current');
+        });
+      }
+      items.forEach(item => item.addEventListener('click', () => {
+        const target = document.getElementById(item.dataset.target);
+        if (!target) return;
+        setActive(item.dataset.target);
+        if (item.dataset.target === 'terminy') {
+          window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
+        } else {
+          target.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+        }
+      }));
+      let ticking = false;
+      function updateActive() {
+        ticking = false;
+        let current = targets[0];
+        targets.forEach(target => {
+          if (target.getBoundingClientRect().top <= 150) current = target;
+        });
+        if (current) setActive(current.id);
+      }
+      window.addEventListener('scroll', () => {
+        if (!ticking) { ticking = true; requestAnimationFrame(updateActive); }
+      }, { passive: true });
+      updateActive();
+
+      // Při psaní do pole (klávesnice) menu schovat, ať nepřekáží.
+      document.addEventListener('focusin', event => {
+        if (event.target.matches('input, textarea, select')) nav.classList.add('hidden-by-keyboard');
+      });
+      document.addEventListener('focusout', event => {
+        if (event.target.matches('input, textarea, select')) nav.classList.remove('hidden-by-keyboard');
+      });
+    })();
+
     const restored = restoreAddress();
     if (!restored && window.matchMedia('(pointer: fine)').matches) input.focus();

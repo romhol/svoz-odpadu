@@ -33,14 +33,14 @@
     </div>
 
     <header>
-      <h1>Kdy je svoz odpadu?</h1>
       <p class="test-chip"><span class="test-dot" aria-hidden="true"></span>Testovací verze</p>
+      <h1>Kdy je svoz odpadu?</h1>
       <p class="intro">Napište vaši adresu, kde má proběhnout svoz, a dozvíte se jeho termín.</p>
     </header>
 
     <main>
-      <section class="search" aria-label="Vyhledávání adresy">
-        <label for="address-input">Adresa</label>
+      <section id="terminy" class="search" aria-label="Vyhledávání adresy">
+        <label for="address-input">Vaše ulice a číslo popisné</label>
         <div class="field">
           <div class="input-wrap">
             <input id="address-input" type="text" enterkeyhint="search" autocomplete="off" autocapitalize="words" spellcheck="false"
@@ -59,7 +59,7 @@
       <section id="always-visible"></section>
 
 
-      <section class="city-stats" aria-labelledby="stats-title">
+      <section id="mesto" class="city-stats" aria-labelledby="stats-title">
         <h2 id="stats-title">Jak si město vede</h2>
         <p class="yard-note">Od 1. 1. 2026 platí nový systém: poplatek podle skutečné hmotnosti směsného odpadu. Tady je vývoj za uplynulé roky.</p>
         <div class="stat-tab"><button type="button" class="stat-tab-button" aria-expanded="false">Směsný odpad na obyvatele (kg za rok)<span class="stat-tab-chevron" aria-hidden="true"></span></button><div class="stat-tab-panel" hidden><div class="hbar-chart"><div class="hbar-row"><span class="hbar-label">2021</span><div class="hbar-track"><div class="hbar " style="width:100%"></div></div><span class="hbar-value">215</span></div><div class="hbar-row"><span class="hbar-label">2022</span><div class="hbar-track"><div class="hbar " style="width:95%"></div></div><span class="hbar-value">205</span></div><div class="hbar-row"><span class="hbar-label">2023</span><div class="hbar-track"><div class="hbar " style="width:90%"></div></div><span class="hbar-value">193</span></div><div class="hbar-row"><span class="hbar-label">2024</span><div class="hbar-track"><div class="hbar " style="width:94%"></div></div><span class="hbar-value">202</span></div><div class="hbar-row"><span class="hbar-label">2026</span><div class="hbar-track"><div class="hbar good" style="width:33%"></div></div><span class="hbar-value">≈70</span></div></div><p class="stat-note">Rok 2026 je přepočet z výsledků za leden–srpen po zavedení nového systému. Zákonný limit pro skládkování je letos 150 kg, v roce 2027 klesne na 140 kg.</p></div></div>
@@ -100,9 +100,16 @@
       <p>S láskou pro obyvatelstvo navajbkódil <a href="https://www.romanholba.cz" target="_blank" rel="noopener">Roman Holba</a>.</p>
       <p>Aplikace není zakázkou města Brumov-Bylnice ani jeho oficiálním informačním kanálem. Všechna použitá data pocházejí z volně dostupných údajů.</p>
       <p>Autor nenese žádnou odpovědnost za správnost termínů svozu. Rozhodující jsou vždy informace zveřejněné <a href="https://www.brumov-bylnice.cz/cs/mesto/odpadove-hospodarstvi/rychle-informace-pro-obcany/" target="_blank" rel="noopener">městem Brumov-Bylnice</a>.</p>
-      <p>Poslední aktualizace: 30. prosince 2026</p>
+      <p>Poslední aktualizace: 31. prosince 2026</p>
     </footer>
   </div>
+
+  <nav class="floating-nav" aria-label="Rychlá orientace">
+    <button type="button" class="floating-nav-item active" data-target="terminy" aria-current="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/><path d="M6 7l1 13a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-13"/><path d="M10 11v6M14 11v6"/></svg><span>Termín svozu</span></button>
+    <button type="button" class="floating-nav-item" data-target="trideny"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="m32,32 13-22c0,0 5-5 10-1l12,21m5,9 12,23c0,0 2,7-4,9l-25,0m-10,0-26-1c0,0-7-2-5-8l11-21" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="m46,70 15-9v18zM17,40l15-8v18zM57,30l15-8v17z" fill="currentColor"/></svg><span>Tříděný</span></button>
+    <button type="button" class="floating-nav-item" data-target="sberne-misto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><span>Sběrné místo</span></button>
+    <button type="button" class="floating-nav-item" data-target="mesto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M8 17V9M13 17V5M18 17v-7"/></svg><span>Statistiky</span></button>
+  </nav>
 
   <script src="js/app.js" defer></script>
   <script data-goatcounter="https://romhol.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
