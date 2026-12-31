@@ -171,7 +171,7 @@
       { id: 11627191078, place: "Sidonie – severní část", part: "Sidonie", lat: 49.0548186, lon: 18.0879209, materials: ["Plast", "Sklo"] },
       { id: 9093770418, place: "Svatý Štěpán – jižní část", part: "Svatý Štěpán", lat: 49.0428935, lon: 18.0273896, materials: ["Plast", "Papír", "Sklo"] },
       { id: 14520027662, place: "Svatý Štěpán – severní část", part: "Svatý Štěpán", lat: 49.0468467, lon: 18.0301318, materials: [] },
-      { id: -1, place: "Družba 1217 (sběrný dvůr)", part: "Brumov", lat: 49.08669, lon: 18.0206, materials: ["Elektro"] },
+      { id: -1, place: "Družba 1217 (sběrné místo)", part: "Brumov", lat: 49.08669, lon: 18.0206, materials: ["Elektro"] },
       { id: -2, place: "Mýto 178", part: "Brumov", lat: 49.07636, lon: 18.01449, materials: ["Elektro"] },
       { id: -3, place: "Bylnice 128 (u smíšeného zboží)", part: "Svatý Štěpán", lat: 49.05859, lon: 18.0274, materials: ["Elektro"] },
       { id: -4, place: "Sidonie 135", part: "Sidonie", lat: 49.04559, lon: 18.0785, materials: ["Elektro"] },
@@ -1132,7 +1132,7 @@
       { accepted: true, label: 'textil', keywords: ['textil', 'obleceni', 'boty', 'latka', 'povleceni'] },
       { accepted: true, label: 'nebezpečné odpady', keywords: ['nebezpecny', 'barva', 'barvy', 'redidlo', 'rozpoustedlo', 'chemikalie', 'pesticid', 'kyselina', 'motorovy olej', 'olejovy filtr', 'zarivka', 'vybojka', 'rtut'] },
       { accepted: true, label: 'objemný odpad', note: 'po vytřídění a rozebrání; nábytek a sedací soupravy jen v demontovaném stavu', keywords: ['objemny', 'nabytek', 'sedacka', 'sedaci souprava', 'kreslo', 'matrace', 'koberec', 'skrin', 'postel', 'zidle', 'stul'] },
-      { accepted: true, label: 'směsný komunální odpad', keywords: ['smesny', 'komunalni', 'popelnice'] },
+      { accepted: false, label: 'směsný komunální odpad', note: 'patří do popelnice u domu, na sběrné místo ho nenoste', keywords: ['smesny', 'komunalni', 'popelnice'] },
       { accepted: true, label: 'elektrozařízení (zpětný odběr)', keywords: ['elektro', 'lednice', 'lednicka', 'pracka', 'televize', 'televizor', 'pocitac', 'notebook', 'mobil', 'telefon', 'spotrebic', 'mikrovlnka', 'trouba', 'vysavac'] },
       { accepted: true, label: 'baterie a akumulátory (zpětný odběr)', keywords: ['baterie', 'akumulator', 'monoclanky', 'tuzkove'] },
       { accepted: true, label: 'pneumatiky (zpětný odběr)', keywords: ['pneumatika', 'pneumatiky', 'guma', 'gumy'] },
@@ -1171,23 +1171,22 @@
         'jedlé oleje a tuky v nepoškozených plastových nádobách (např. PET lahvích), textil',
         'nebezpečné odpady',
         'objemný odpad po vytřídění a rozebrání \u2013 nábytek a sedací soupravy jen v demontovaném stavu (zvlášť dřevo, železo, plast)',
-        'směsný komunální odpad',
         'elektrozařízení, baterie a akumulátory, pneumatiky (zpětný odběr)',
         'rostlinné zbytky a ořezané části dřevin; dřevo obsahující nebezpečné látky na stanovišti za areálem',
         'stavební a demoliční odpad do 100 kg na nemovitost a rok, za úplatu',
         'funkční věci k opětovnému použití \u2013 drobný nábytek, kuchyňské vybavení, nářadí, hračky, sportovní potřeby'
       ];
       return '<section class="collection-yard" aria-labelledby="yard-title">' +
-        '<h2 id="yard-title">Sběrný dvůr</h2>' +
+        '<h2 id="yard-title">Sběrné místo</h2>' +
         (todayUtc() <= utcDate(2027, 1, 3)
-          ? '<p class="yard-closed-note">Do 3. ledna 2027 je sběrný dvůr zavřený.</p>'
+          ? '<p class="yard-closed-note">Do 3. ledna 2027 je sběrné místo zavřený.</p>'
           : '') +
         '<p class="yard-note">Sběrné místo slouží pouze občanům Brumova-Bylnice (včetně Svatého Štěpána a Sidonie), při odevzdání je nutné předložit doklad totožnosti.</p>' +
         '<div class="yard-grid">' +
           '<div class="yard-contact">' +
             '<h3>Kontakt</h3>' +
             '<p class="contact-line">' + ICONS.pin + '<a href="https://www.google.com/maps/search/?api=1&amp;query=' +
-              encodeURIComponent('Sběrný dvůr Družba 1217, 763 31 Brumov-Bylnice') +
+              encodeURIComponent('Sběrné místo Družba 1217, 763 31 Brumov-Bylnice') +
               '" target="_blank" rel="noopener">Družba 1217, 763 31 Brumov-Bylnice</a></p>' +
             '<p class="contact-line">' + ICONS.phone + '<span>Telefon obsluhy: <a href="tel:+420602684750">602 684 750</a></span></p>' +
           '</div>' +
@@ -1199,7 +1198,7 @@
           '</div>' +
         '</div>' +
         '<div class="yard-search">' +
-          '<label for="yard-waste-input">Berou to na sběrném dvoře?</label>' +
+          '<label for="yard-waste-input">Berou to na sběrném místě?</label>' +
           '<div class="yard-search-field">' +
             '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">' +
             '<circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.8-3.8"></path></svg>' +
@@ -1512,7 +1511,7 @@
               '<li>stavební odpady a materiály s obsahem azbestu</li>' +
               '<li>komunální, tříděný, bio ani objemný odpad</li>' +
               '<li>nebezpečný zdravotnický odpad</li>' +
-              '<li>použité pneumatiky (ty lze odevzdat na sběrném dvoře)</li>' +
+              '<li>použité pneumatiky (ty lze odevzdat na sběrném místě)</li>' +
             '</ul></div>' +
           '</div>' +
         '</div>' +
@@ -1527,7 +1526,7 @@
       ];
       return '<section class="info-section" aria-labelledby="scrap-title">' +
         '<h2 id="scrap-title">Kovošrot \u2013 výkup kovů</h2>' +
-        '<p class="yard-note">Provozovna Metalšrot Tlumačov vykupuje železný šrot a barevné kovy. Na rozdíl od sběrného dvora za odevzdaný kov dostanete zaplaceno.</p>' +
+        '<p class="yard-note">Provozovna Metalšrot Tlumačov vykupuje železný šrot a barevné kovy. Na rozdíl od sběrného místa za odevzdaný kov dostanete zaplaceno.</p>' +
         '<div class="yard-grid">' +
           '<div class="yard-contact">' +
             '<h3>Kontakt</h3>' +
