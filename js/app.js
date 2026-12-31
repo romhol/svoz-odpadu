@@ -545,7 +545,7 @@
       return terms.filter(term => term.date >= todayUtc());
     }
 
-    function nextWeekly(day, shiftNewYear = false) {
+    function nextWeekly(day, shiftNewYear = false, skipNewYear = false) {
       // Svoz přesunutý z 1. 1. na sobotu 2. 1. musí zůstat nejbližším
       // termínem i během samotného 2. 1., ne až následující pátek.
       if (shiftNewYear && todayUtc() <= utcDate(2027, 1, 2)) {
@@ -556,7 +556,10 @@
       }
       const start = todayUtc() > utcDate(2027, 1, 1) ? todayUtc() : utcDate(2027, 1, 1);
       let date = start;
-      while (date.getUTCFullYear() === 2027 && date.getUTCDay() !== day) date = addDays(date, 1);
+      while (date.getUTCFullYear() === 2027 &&
+        (date.getUTCDay() !== day || (skipNewYear && dateKey(date) === '2027-01-01'))) {
+        date = addDays(date, 1);
+      }
       if (date.getUTCFullYear() !== 2027) return null;
 
       const notes = [];
@@ -870,7 +873,7 @@
         { title: 'Papír a lepenka', description: 'Každý čtvrtek', color: '#1769c2', pastel: '#e7f0fb', term: nextWeekly(4), materials: ['Papír'], note: 'Stanoviště z OpenStreetMap, kde je uveden papír. Seznam nemusí být úplný.' },
         { title: 'Barevné sklo', description: 'První středa v sudém týdnu měsíce', color: '#16834b', pastel: '#e5f3eb', term: nextMonthlyGlass(3), materials: ['Sklo'], note: 'OpenStreetMap nerozlišuje barevné a bílé sklo, proto jsou uvedená všechna stanoviště se sklem. Seznam nemusí být úplný.' },
         { title: 'Bílé sklo', description: 'První čtvrtek v sudém týdnu měsíce', color: '#c9cfcb', pastel: '#f7f7f4', term: nextMonthlyGlass(4), materials: ['Sklo'], note: 'OpenStreetMap nerozlišuje bílé a barevné sklo, proto jsou uvedená všechna stanoviště se sklem. Seznam nemusí být úplný.' },
-        { title: 'Bioodpad', description: 'Každý pátek', color: '#7a4a21', pastel: '#f2e7dc', term: nextWeekly(5, true), materials: ['Bioodpad'], note: 'Stanoviště z OpenStreetMap, kde je uveden bioodpad. Seznam nemusí být úplný.' },
+        { title: 'Bioodpad', description: 'Každý pátek', color: '#7a4a21', pastel: '#f2e7dc', term: nextWeekly(5, false, true), materials: ['Bioodpad'], note: 'Stanoviště z OpenStreetMap, kde je uveden bioodpad. Seznam nemusí být úplný.' },
         { title: 'Elektroodpad a baterie', description: 'Červené kontejnery ASEKOL, kdykoli', color: '#c1272d', pastel: '#fbe9e9', term: null, noTermText: '7 stanovišť ve městě', materials: ['Elektro'], note: 'Stanoviště červených kontejnerů podle mapy ASEKOL (cervenekontejnery.cz), ověřeno 30. 12. 2026.' }
       ];
 
