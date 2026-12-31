@@ -1089,3 +1089,12 @@
     }
     .stat-tab-button[aria-expanded="true"] .stat-tab-chevron { transform: rotate(225deg); }
     .stat-tab-panel { padding: 2px 2px 16px; }
+
+    .inapp-note {
+      margin: 14px 0 0;
+      padding: 12px 14px;
+      border: 1px solid #f0d9a8;
+      border-radius: 12px;
+      background: #fff8e8;
+      font-size: .92rem;
+    }

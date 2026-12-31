@@ -1262,6 +1262,11 @@
           '<div class="date">' + escapeHtml(formatShortDate(term.date)) + '</div>' +
           '<p class="relative">' + escapeHtml(relativeLabel(term.date)) + '</p>' + termNoteHtml(term.notes) + '</article>'
         ).join('') + '</div>' +
+        (inAppBrowser
+          ? '<p class="inapp-note">Jste v prohlížeči uvnitř Facebooku, kde ukládání souborů nefunguje. ' +
+            '<a href="intent://svozodpad.cz#Intent;scheme=https;package=com.android.chrome;end">Otevřít stránku v prohlížeči</a>, ' +
+            'nebo vpravo nahoře klepněte na ⋯ a zvolte „Otevřít v prohlížeči“.</p>'
+          : '') +
         '<div class="term-actions">' +
           '<a class="save-calendar-button" data-ics-calendar="' + schedule + '" download="svoz-odpadu-2027-' + fileSlug(addressLabel()) + '.ics" ' +
           'href="data:text/calendar;charset=utf-8,' + encodeURIComponent(calendarIcs(schedule)) + '">Uložit do kalendáře</a>' +
