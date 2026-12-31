@@ -1261,7 +1261,7 @@
           '<p class="relative">' + escapeHtml(relativeLabel(term.date)) + '</p>' + termNoteHtml(term.notes) + '</article>'
         ).join('') + '</div>' +
         '<div class="term-actions">' +
-          '<a class="save-calendar-button" download="svoz-odpadu-2027-' + fileSlug(addressLabel()) + '.ics" ' +
+          '<a class="save-calendar-button" data-ics-calendar="' + schedule + '" download="svoz-odpadu-2027-' + fileSlug(addressLabel()) + '.ics" ' +
           'href="data:text/calendar;charset=utf-8,' + encodeURIComponent(calendarIcs(schedule)) + '">Uložit do kalendáře</a>' +
           '<a class="print-calendar-link" download="kalendar-svozu-2027-' + fileSlug(addressLabel()) + '.pdf" ' +
           'href="#" data-print-calendar="' + schedule + '">Tisk kalendáře</a>' +
@@ -1344,8 +1344,46 @@
     clearButton.addEventListener('click', clearAddress);
 
 
+
+    // V prohlížeči uvnitř Facebooku/Instagramu stahování souborů nefunguje,
+    // tam soubor nabídneme přes systémové sdílení.
+    const inAppBrowser = /FBAN|FBAV|Instagram|Messenger/i.test(navigator.userAgent);
+    async function shareFile(file) {
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try { await navigator.share({ files: [file], title: file.name }); return true; }
+        catch (error) { return error.name === 'AbortError'; }
+      }
+      return false;
+    }
+    function dataUrlToFile(dataUrl, name, type) {
+      const base64 = dataUrl.split(',')[1];
+      const bytes = atob(base64);
+      const array = new Uint8Array(bytes.length);
+      for (let i = 0; i < bytes.length; i++) array[i] = bytes.charCodeAt(i);
+      return new File([array], name, { type });
+    }
+
     document.addEventListener('click', event => {
+      const icsLink = event.target.closest('[data-ics-calendar]');
+      if (icsLink && inAppBrowser) {
+        event.preventDefault();
+        const file = new File([calendarIcs(icsLink.dataset.icsCalendar)],
+          icsLink.getAttribute('download'), { type: 'text/calendar' });
+        shareFile(file).then(shared => {
+          if (!shared) alert('V prohlížeči uvnitř Facebooku nejde soubor uložit. Otevřete prosím stránku svozodpad.cz v běžném prohlížeči (vpravo nahoře ⋯ → Otevřít v prohlížeči) a zkuste to tam.');
+        });
+        return;
+      }
       const printCalendarLink = event.target.closest('[data-print-calendar]');
+      if (printCalendarLink && inAppBrowser) {
+        event.preventDefault();
+        const file = dataUrlToFile(printCalendarDataUrl(printCalendarLink.dataset.printCalendar),
+          printCalendarLink.getAttribute('download'), 'application/pdf');
+        shareFile(file).then(shared => {
+          if (!shared) alert('V prohlížeči uvnitř Facebooku nejde soubor uložit. Otevřete prosím stránku svozodpad.cz v běžném prohlížeči (vpravo nahoře ⋯ → Otevřít v prohlížeči) a zkuste to tam.');
+        });
+        return;
+      }
       if (printCalendarLink && printCalendarLink.getAttribute('href') === '#') {
         printCalendarLink.href = printCalendarDataUrl(printCalendarLink.dataset.printCalendar);
         return;
