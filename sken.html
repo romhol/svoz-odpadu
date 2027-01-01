@@ -39,6 +39,8 @@
   .card .bigdest { padding:14px 16px; border-radius:14px; font-weight:800; font-size:1.1rem; border:1px solid #e7e2dc; }
   .card p.note { line-height:1.55; }
   .card button { width:100%; margin-top:10px; }
+  #preview { position:absolute; left:12px; bottom:calc(170px + env(safe-area-inset-bottom)); width:96px; height:96px;
+             border:2px solid rgba(255,255,255,.8); border-radius:12px; background:#000; display:none; }
   .debug { position:absolute; top:calc(86px + env(safe-area-inset-top)); left:12px; right:12px; text-align:center;
            font-size:.78rem; color:rgba(255,255,255,.75); text-shadow:0 1px 4px #000; word-break:break-word; }
 </style>
@@ -53,6 +55,7 @@
   </header>
   <div class="debug" id="debug"></div>
   <div class="frame" aria-hidden="true"></div>
+  <canvas id="preview" width="300" height="300" aria-hidden="true"></canvas>
   <p class="status" id="status">Klepněte na Spustit kameru.</p>
   <button class="result" id="result" type="button"></button>
   <div class="controls">
@@ -185,6 +188,9 @@ async function scanOnce() {
     }
     ctx.putImageData(img, 0, 0);
   }
+  const pv = document.getElementById('preview');
+  pv.style.display = 'block';
+  pv.getContext('2d').drawImage(canvas, 0, 0, 300, 300);
   const { data } = await worker.recognize(canvas);
   const key = parseSymbol(data.text || '');
   debugEl.textContent = 'Přečteno: ' + (data.text || '').replace(/\s+/g, ' ').trim().slice(0, 90);
