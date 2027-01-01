@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Skenovat značku – prototyp</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:#111; color:#fff; }
+  .wrap { position:relative; height:100dvh; overflow:hidden; }
+  video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  .shade { position:absolute; inset:0; background:linear-gradient(rgba(0,0,0,.45),transparent 22%,transparent 62%,rgba(0,0,0,.55)); pointer-events:none; }
+  header { position:absolute; top:0; left:0; right:0; padding:calc(14px + env(safe-area-inset-top)) 18px 0; text-align:center; }
+  h1 { margin:0; font-size:1.25rem; }
+  .hint { margin:6px 0 0; color:rgba(255,255,255,.85); font-size:.92rem; }
+  .frame { position:absolute; left:50%; top:44%; width:min(72vw,340px); aspect-ratio:1; transform:translate(-50%,-50%);
+           border:3px solid rgba(255,255,255,.9); border-radius:22px; box-shadow:0 0 0 999px rgba(0,0,0,.28); }
+  .frame::after { content:"Značku dejte do rámečku"; position:absolute; left:0; right:0; bottom:-34px; text-align:center;
+                  font-size:.9rem; color:rgba(255,255,255,.9); text-shadow:0 1px 4px #000; }
+  .status { position:absolute; left:16px; right:16px; bottom:calc(118px + env(safe-area-inset-bottom)); text-align:center;
+            font-size:.92rem; color:rgba(255,255,255,.92); text-shadow:0 1px 5px #000; min-height:1.4em; }
+  .controls { position:absolute; left:16px; right:16px; bottom:calc(16px + env(safe-area-inset-bottom));
+              display:flex; gap:10px; justify-content:center; }
+  button { font:inherit; border:0; border-radius:999px; padding:13px 20px; font-weight:700; cursor:pointer; }
+  .primary { background:#b81d24; color:#fff; }
+  .ghost { background:rgba(255,255,255,.16); color:#fff; backdrop-filter:blur(8px); }
+  .result { position:absolute; left:16px; right:16px; bottom:calc(82px + env(safe-area-inset-bottom));
+            display:none; width:calc(100% - 32px); text-align:left; padding:16px 18px; border-radius:18px;
+            background:#fff; color:#1c1c1e; box-shadow:0 14px 36px rgba(0,0,0,.35); }
+  .result.show { display:block; }
+  .result strong { font-size:1.25rem; }
+  .result .dest { display:inline-block; margin-left:8px; padding:4px 10px; border-radius:999px; font-weight:800; font-size:.9rem; }
+  .result small { display:block; margin-top:6px; color:#6b6b70; font-weight:500; }
+  .modal { position:fixed; inset:0; display:none; align-items:flex-end; background:rgba(0,0,0,.5); z-index:5; }
+  .modal.show { display:flex; }
+  .card { background:#fff; color:#1c1c1e; width:100%; border-radius:22px 22px 0 0; padding:24px 22px calc(24px + env(safe-area-inset-bottom)); }
+  .card h2 { margin:0 0 4px; font-size:1.7rem; }
+  .card .mat { color:#6b6b70; margin:0 0 16px; }
+  .card .bigdest { padding:14px 16px; border-radius:14px; font-weight:800; font-size:1.1rem; border:1px solid #e7e2dc; }
+  .card p.note { line-height:1.55; }
+  .card button { width:100%; margin-top:10px; }
+  .debug { position:absolute; top:calc(86px + env(safe-area-inset-top)); left:12px; right:12px; text-align:center;
+           font-size:.78rem; color:rgba(255,255,255,.75); text-shadow:0 1px 4px #000; word-break:break-word; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <video id="video" playsinline muted></video>
+  <div class="shade"></div>
+  <header>
+    <h1>Skenovat značku</h1>
+    <p class="hint">Prototyp: obraz se nikam neposílá, čte se přímo v telefonu.</p>
+  </header>
+  <div class="debug" id="debug"></div>
+  <div class="frame" aria-hidden="true"></div>
+  <p class="status" id="status">Klepněte na Spustit kameru.</p>
+  <button class="result" id="result" type="button"></button>
+  <div class="controls">
+    <button class="primary" id="start" type="button">Spustit kameru</button>
+    <button class="ghost" id="torch" type="button" hidden>Svítilna</button>
+    <button class="ghost" id="stop" type="button" hidden>Zastavit</button>
+  </div>
+</div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true">
+  <div class="card">
+    <h2 id="m-title"></h2>
+    <p class="mat" id="m-mat"></p>
+    <div class="bigdest" id="m-dest"></div>
+    <p class="note" id="m-note"></p>
+    <button class="primary" id="m-close" type="button">Rozumím</button>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script>
+const SYMBOLS = {
+  'PET 1':  { mat:'polyethylentereftalát', dest:'Žlutý kontejner', bg:'#f2b705', fg:'#1c1c1e', note:'PET lahev dejte do žlutého kontejneru, pokud možno sešlápnutou. Víčko může mít jinou značku.' },
+  'HDPE 2': { mat:'vysokohustotní polyethylen', dest:'Žlutý kontejner', bg:'#f2b705', fg:'#1c1c1e', note:'Obal z HDPE patří do žlutého kontejneru.' },
+  'PVC 3':  { mat:'polyvinylchlorid', dest:'Směsný odpad, ne žlutý kontejner', bg:'#3a3a3c', fg:'#fff', note:'Běžný obal z PVC dejte do směsného odpadu. Větší kusy a stavební PVC řešte na sběrném místě.' },
+  'LDPE 4': { mat:'nízkohustotní polyethylen', dest:'Žlutý kontejner', bg:'#f2b705', fg:'#1c1c1e', note:'Fólie a sáčky z LDPE patří do žlutého kontejneru.' },
+  'PP 5':   { mat:'polypropylen', dest:'Žlutý kontejner', bg:'#f2b705', fg:'#1c1c1e', note:'Obal z PP patří do žlutého kontejneru.' },
+  'PS 6':   { mat:'polystyren', dest:'Žlutý kontejner', bg:'#f2b705', fg:'#1c1c1e', note:'Obalový polystyren patří do žlutého kontejneru. Velké kusy stavebního polystyrenu na sběrné místo.' },
+  'PAP 20': { mat:'vlnitá lepenka', dest:'Modrý kontejner', bg:'#1769c2', fg:'#fff', note:'Papírový obal patří do modrého kontejneru, krabice rozložte.' },
+  'PAP 21': { mat:'hladká lepenka', dest:'Modrý kontejner', bg:'#1769c2', fg:'#fff', note:'Papírový obal patří do modrého kontejneru.' },
+  'PAP 22': { mat:'papír', dest:'Modrý kontejner', bg:'#1769c2', fg:'#fff', note:'Papír patří do modrého kontejneru.' },
+  'GL 70':  { mat:'čiré sklo', dest:'Bílý kontejner', bg:'#fff', fg:'#1c1c1e', note:'Čiré sklo patří do bílého kontejneru na bílé sklo.' },
+  'GL 71':  { mat:'zelené sklo', dest:'Zelený kontejner', bg:'#16834b', fg:'#fff', note:'Barevné sklo patří do zeleného kontejneru.' },
+  'GL 72':  { mat:'hnědé sklo', dest:'Zelený kontejner', bg:'#16834b', fg:'#fff', note:'Barevné sklo patří do zeleného kontejneru.' },
+  'FE 40':  { mat:'ocel', dest:'Sběrné místo, ne žlutý kontejner', bg:'#b81d24', fg:'#fff', note:'Konzervy a ostatní kovové odpady v Brumově-Bylnici do žlutého kontejneru nepatří. Odevzdejte je na sběrném místě. Výjimkou je plechovka od nápoje.' },
+  'AL 41':  { mat:'hliník', dest:'Žlutý kontejner', bg:'#f2b705', fg:'#1c1c1e', note:'Hliníkové plechovky od nápojů a čistý alobal patří do žlutého kontejneru. Ostatní kov na sběrné místo.' },
+  'C/PAP 81': { mat:'nápojový karton', dest:'Žlutý kontejner', bg:'#f2b705', fg:'#1c1c1e', note:'Nápojový karton patří do žlutého, případně oranžového kontejneru.' },
+  'C/PAP 84': { mat:'nápojový karton', dest:'Žlutý kontejner', bg:'#f2b705', fg:'#1c1c1e', note:'Nápojový karton patří do žlutého, případně oranžového kontejneru.' }
+};
+const video = document.getElementById('video');
+const statusEl = document.getElementById('status');
+const debugEl = document.getElementById('debug');
+const resultBtn = document.getElementById('result');
+const startBtn = document.getElementById('start');
+const stopBtn = document.getElementById('stop');
+const torchBtn = document.getElementById('torch');
+let stream = null, worker = null, scanning = false, busy = false;
+let lastKey = null, streak = 0, shownKey = null, torchOn = false;
+
+function setStatus(t) { statusEl.textContent = t; }
+
+async function initWorker() {
+  if (worker) return worker;
+  setStatus('Načítám čtečku značek…');
+  worker = await Tesseract.createWorker('eng');
+  await worker.setParameters({
+    tessedit_char_whitelist: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/',
+    tessedit_pageseg_mode: '11'
+  });
+  return worker;
+}
+
+async function start() {
+  try {
+    await initWorker();
+    stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } },
+      audio: false
+    });
+    video.srcObject = stream;
+    await video.play();
+    const track = stream.getVideoTracks()[0];
+    const caps = track.getCapabilities ? track.getCapabilities() : {};
+    torchBtn.hidden = !caps.torch;
+    startBtn.hidden = true; stopBtn.hidden = false;
+    scanning = true;
+    setStatus('Hledám značku… přibližte obal a chvíli podržte.');
+    scanLoop();
+  } catch (e) {
+    setStatus('Kameru se nepodařilo spustit: ' + (e && e.message ? e.message : e));
+  }
+}
+
+function stop() {
+  scanning = false;
+  if (stream) stream.getTracks().forEach(t => t.stop());
+  stream = null; video.srcObject = null;
+  startBtn.hidden = false; stopBtn.hidden = true; torchBtn.hidden = true;
+  resultBtn.classList.remove('show'); shownKey = null; lastKey = null; streak = 0;
+  setStatus('Kamera je zastavená.');
+}
+
+function parseSymbol(raw) {
+  const text = (' ' + raw.toUpperCase().replace(/[^A-Z0-9/]+/g, ' ') + ' ');
+  const patterns = [
+    /\bC\s*\/\s*PAP\s*(81|84)\b/, /\b(PET|HDPE|LDPE|PVC)\s*([1-7])\b/,
+    /\b(PP|PS)\s*([1-7])\b/, /\b(PAP)\s*(20|21|22)\b/,
+    /\b(GL)\s*(70|71|72)\b/, /\b(FE)\s*(40)\b/, /\b(AL)\s*(41)\b/
+  ];
+  for (const re of patterns) {
+    const m = text.match(re);
+    if (!m) continue;
+    const key = re.source.startsWith('\\bC') ? 'C/PAP ' + m[1] : m[1] + ' ' + m[2];
+    if (SYMBOLS[key]) return key;
+  }
+  return null;
+}
+
+async function scanOnce() {
+  const vw = video.videoWidth, vh = video.videoHeight;
+  if (!vw || !vh) return;
+  const size = Math.min(vw, vh) * 0.72;
+  const sx = (vw - size) / 2, sy = (vh - size) / 2 - vh * 0.06;
+  const canvas = document.createElement('canvas');
+  canvas.width = 900; canvas.height = 900;
+  const ctx = canvas.getContext('2d');
+  ctx.filter = 'grayscale(1) contrast(1.35)';
+  ctx.drawImage(video, sx, Math.max(0, sy), size, size, 0, 0, 900, 900);
+  const { data } = await worker.recognize(canvas);
+  const key = parseSymbol(data.text || '');
+  debugEl.textContent = 'Přečteno: ' + (data.text || '').replace(/\s+/g, ' ').trim().slice(0, 90);
+  if (!key) { lastKey = null; streak = 0; return; }
+  if (key === lastKey) streak++; else { lastKey = key; streak = 1; }
+  if (streak >= 2 && key !== shownKey) showResult(key);
+}
+
+async function scanLoop() {
+  while (scanning) {
+    if (!busy) {
+      busy = true;
+      try { await scanOnce(); } catch (e) { /* další snímek */ }
+      busy = false;
+    }
+    await new Promise(r => setTimeout(r, 350));
+  }
+}
+
+function showResult(key) {
+  shownKey = key;
+  const s = SYMBOLS[key];
+  resultBtn.innerHTML = '<strong>' + key + '</strong>' +
+    '<span class="dest" style="background:' + s.bg + ';color:' + s.fg + '">' + s.dest + '</span>' +
+    '<small>' + s.mat + ' · klepněte pro detail, nebo namířte na jinou značku</small>';
+  resultBtn.classList.add('show');
+  setStatus('Našla jsem značku. Sedí to s obalem?');
+  if (navigator.vibrate) navigator.vibrate(60);
+}
+
+resultBtn.addEventListener('click', () => {
+  if (!shownKey) return;
+  const s = SYMBOLS[shownKey];
+  document.getElementById('m-title').textContent = shownKey;
+  document.getElementById('m-mat').textContent = s.mat;
+  const d = document.getElementById('m-dest');
+  d.textContent = s.dest; d.style.background = s.bg; d.style.color = s.fg;
+  document.getElementById('m-note').textContent = s.note;
+  document.getElementById('modal').classList.add('show');
+});
+document.getElementById('m-close').addEventListener('click', () =>
+  document.getElementById('modal').classList.remove('show'));
+startBtn.addEventListener('click', start);
+stopBtn.addEventListener('click', stop);
+torchBtn.addEventListener('click', async () => {
+  if (!stream) return;
+  torchOn = !torchOn;
+  try { await stream.getVideoTracks()[0].applyConstraints({ advanced: [{ torch: torchOn }] }); }
+  catch (e) { torchBtn.hidden = true; }
+});
+</script>
+</body>
+</html>
