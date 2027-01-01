@@ -117,7 +117,7 @@ async function initWorker() {
   worker = await Tesseract.createWorker('eng');
   await worker.setParameters({
     tessedit_char_whitelist: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/',
-    tessedit_pageseg_mode: '11'
+    tessedit_pageseg_mode: '6'
   });
   return worker;
 }
@@ -197,18 +197,9 @@ async function scanOnce() {
   const canvas = document.createElement('canvas');
   canvas.width = 900; canvas.height = 900;
   const ctx = canvas.getContext('2d');
-  ctx.filter = 'grayscale(1) contrast(1.5)';
+  ctx.filter = variant === 0 ? 'grayscale(1) contrast(1.6) brightness(1.05)' : 'grayscale(1)';
   ctx.drawImage(video, sx, Math.max(0, sy), size, size, 0, 0, 900, 900);
-  variant = (variant + 1) % 3;
-  if (variant > 0) {
-    const img = ctx.getImageData(0, 0, 900, 900), d = img.data;
-    for (let i = 0; i < d.length; i += 4) {
-      let v = d[i] > 150 ? 255 : 0;
-      if (variant === 2) v = 255 - v;
-      d[i] = d[i+1] = d[i+2] = v;
-    }
-    ctx.putImageData(img, 0, 0);
-  }
+  variant = (variant + 1) % 2;
   const pv = document.getElementById('preview');
   pv.style.display = 'block';
   pv.getContext('2d').drawImage(canvas, 0, 0, 300, 300);
