@@ -85,6 +85,7 @@ const SYMBOLS = {
   'LDPE 4': { mat:'nízkohustotní polyethylen', dest:'Žlutý kontejner', bg:'#f2b705', fg:'#1c1c1e', note:'Fólie a sáčky z LDPE patří do žlutého kontejneru.' },
   'PP 5':   { mat:'polypropylen', dest:'Žlutý kontejner', bg:'#f2b705', fg:'#1c1c1e', note:'Obal z PP patří do žlutého kontejneru.' },
   'PS 6':   { mat:'polystyren', dest:'Žlutý kontejner', bg:'#f2b705', fg:'#1c1c1e', note:'Obalový polystyren patří do žlutého kontejneru. Velké kusy stavebního polystyrenu na sběrné místo.' },
+  'Ostatní 7': { mat:'ostatní plasty', dest:'Žlutý kontejner', bg:'#f2b705', fg:'#1c1c1e', note:'Ostatní plasty patří do žlutého kontejneru. Pokud jde o stavební nebo velký plastový díl, řešte ho na sběrném místě.' },
   'PAP 20': { mat:'vlnitá lepenka', dest:'Modrý kontejner', bg:'#1769c2', fg:'#fff', note:'Papírový obal patří do modrého kontejneru, krabice rozložte.' },
   'PAP 21': { mat:'hladká lepenka', dest:'Modrý kontejner', bg:'#1769c2', fg:'#fff', note:'Papírový obal patří do modrého kontejneru.' },
   'PAP 22': { mat:'papír', dest:'Modrý kontejner', bg:'#1769c2', fg:'#fff', note:'Papír patří do modrého kontejneru.' },
@@ -106,7 +107,7 @@ const stopBtn = document.getElementById('stop');
 const torchBtn = document.getElementById('torch');
 const zoomBtn = document.getElementById('zoom');
 let stream = null, worker = null, scanning = false, busy = false;
-let lastKey = null, streak = 0, shownKey = null, torchOn = false, zoomLevel = 1, variant = 0;
+let lastKey = null, streak = 0, shownKey = null, torchOn = false, zoomLevel = 1, variant = 0, needStreak = 2, noRead = 0;
 
 function setStatus(t) { statusEl.textContent = t; }
 
@@ -175,6 +176,16 @@ function parseSymbol(raw) {
                        '40':'FE 40', '41':'AL 41', '70':'GL 70', '71':'GL 71', '72':'GL 72' };
     return byNumber[alone[1]];
   }
+  const codeOnly = text.match(/\b(PET|HDPE|LDPE|PVC|PP|PS)\b/);
+  if (codeOnly) {
+    needStreak = 2;
+    return { PET:'PET 1', HDPE:'HDPE 2', LDPE:'LDPE 4', PVC:'PVC 3', PP:'PP 5', PS:'PS 6' }[codeOnly[1]];
+  }
+  const digit = text.match(/(?<![0-9])([1-7])(?![0-9])/);
+  if (digit) {
+    needStreak = 3;
+    return { '1':'PET 1', '2':'HDPE 2', '3':'PVC 3', '4':'LDPE 4', '5':'PP 5', '6':'PS 6', '7':'Ostatní 7' }[digit[1]];
+  }
   return null;
 }
 
@@ -204,9 +215,18 @@ async function scanOnce() {
   const { data } = await worker.recognize(canvas);
   const key = parseSymbol(data.text || '');
   debugEl.textContent = 'Přečteno: ' + (data.text || '').replace(/\s+/g, ' ').trim().slice(0, 90);
-  if (!key) { lastKey = null; streak = 0; return; }
+  if (!key) {
+    lastKey = null; streak = 0;
+    if (++noRead >= 6 && shownKey) {
+      shownKey = null;
+      resultBtn.classList.remove('show');
+      setStatus('Hledám značku… přibližte obal a chvíli podržte.');
+    }
+    return;
+  }
+  noRead = 0;
   if (key === lastKey) streak++; else { lastKey = key; streak = 1; }
-  if (streak >= 2 && key !== shownKey) showResult(key);
+  if (streak >= needStreak && key !== shownKey) showResult(key);
 }
 
 async function scanLoop() {
