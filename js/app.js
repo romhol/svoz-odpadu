@@ -1055,7 +1055,7 @@
           '<p>Ověřte si svoz na <a href="' + CITY_WASTE_URL + '" target="_blank" rel="noopener">webu města Brumov-Bylnice</a> ' +
           'nebo telefonicky na Městském úřadě Brumov-Bylnice, odpadové hospodářství: ' +
           '<a href="tel:' + CITY_PHONE.replaceAll(' ', '') + '">' + CITY_PHONE + '</a>.</p>' +
-        '</article>' + sortedWasteHtml();
+        '</article>';
       results.hidden = false;
     }
 
@@ -1361,8 +1361,7 @@
       const terms = mixedTerms(schedule);
       if (!terms.length) {
         results.innerHTML = '<article class="warning"><h2>V roce 2027 už není další termín</h2>' +
-          '<p>Pro adresu <strong>' + escapeHtml(addressLabel()) + '</strong> už harmonogram na rok 2027 další svoz neuvádí.</p></article>' +
-          sortedWasteHtml();
+          '<p>Pro adresu <strong>' + escapeHtml(addressLabel()) + '</strong> už harmonogram na rok 2027 další svoz neuvádí.</p></article>';
         results.hidden = false;
         return;
       }

@@ -1294,14 +1294,14 @@
 
 
 
-    /* Plovoucí menu pro rychlou orientaci – jen mobil. */
-    .floating-nav { display: none; }
-    @media (max-width: 640px) {
+    /* Plovoucí menu pro rychlou orientaci. */
+    @media (min-width: 0px) {
       body { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
       .floating-nav {
         position: fixed;
-        left: 12px;
-        right: 12px;
+        left: 50%;
+        width: min(560px, calc(100% - 24px));
+        transform: translateX(-50%);
         bottom: calc(10px + env(safe-area-inset-bottom));
         z-index: 40;
         display: grid;
@@ -1318,7 +1318,7 @@
       }
       .floating-nav.hidden-by-keyboard,
       body.symbol-modal-open .floating-nav {
-        transform: translateY(calc(100% + 24px));
+        transform: translate(-50%, calc(100% + 24px));
         opacity: 0;
         pointer-events: none;
       }
@@ -1343,6 +1343,9 @@
       .floating-nav-item.active {
         background: #fdf0f0;
         color: #b81d24;
+      }
+      @media (hover: hover) {
+        .floating-nav-item:hover { color: #b81d24; }
       }
       #trideny, #sberne-misto, #mesto { scroll-margin-top: 14px; }
     }
