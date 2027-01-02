@@ -219,7 +219,7 @@ async function recognizeOnce() {
       setStatus('Značku jsem nenašla. Přibližte obal a zkuste to znovu.');
     }
   } catch (e) {
-    setStatus('Rozpoznání selhalo: ' + (e && e.message ? e.message : e));
+    setStatus(e && e.message ? e.message : 'Rozpoznání selhalo, zkuste to znovu.');
   } finally {
     busy = false;
     recognizeBtn.disabled = false;
