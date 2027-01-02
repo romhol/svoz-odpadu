@@ -17,15 +17,26 @@
            border:3px solid rgba(255,255,255,.9); border-radius:22px; box-shadow:0 0 0 999px rgba(0,0,0,.28); }
   .frame::after { content:"Značku dejte do rámečku"; position:absolute; left:0; right:0; bottom:-34px; text-align:center;
                   font-size:.9rem; color:rgba(255,255,255,.9); text-shadow:0 1px 4px #000; }
-  .status { position:absolute; left:16px; right:16px; bottom:calc(118px + env(safe-area-inset-bottom)); text-align:center;
+  .status { position:absolute; left:16px; right:16px; bottom:calc(92px + env(safe-area-inset-bottom)); text-align:center;
             font-size:.92rem; color:rgba(255,255,255,.92); text-shadow:0 1px 5px #000; min-height:1.4em; }
   .controls { position:absolute; left:16px; right:16px; bottom:calc(16px + env(safe-area-inset-bottom));
-              display:flex; gap:10px; justify-content:center; }
+              display:flex; flex-direction:column; gap:10px; align-items:center; }
+  #recognize, #start { width:min(300px,62vw); padding:16px 20px; font-size:1.05rem; }
+  .corner { position:absolute; bottom:calc(16px + env(safe-area-inset-bottom)); width:56px; height:56px;
+            padding:0; border-radius:50%; display:flex; align-items:center; justify-content:center;
+            background:rgba(255,255,255,.16); color:#fff; backdrop-filter:blur(8px); font-size:1.05rem; }
+  .corner[hidden] { display:none; }
+  #zoom { left:16px; }
+  #torch { right:16px; }
+  #torch.on { background:#f2b705; color:#1c1c1e; }
+  #close-page { position:absolute; top:calc(14px + env(safe-area-inset-top)); right:16px; width:56px; height:56px;
+                padding:0; border-radius:50%; background:rgba(255,255,255,.16); color:#fff;
+                backdrop-filter:blur(8px); font-size:1.5rem; line-height:1; z-index:3; }
   button { font:inherit; border:0; border-radius:999px; padding:13px 20px; font-weight:700; cursor:pointer; }
   .primary { background:#b81d24; color:#fff; }
   .ghost { background:rgba(255,255,255,.16); color:#fff; backdrop-filter:blur(8px); }
-  .result { position:absolute; left:16px; right:16px; bottom:calc(82px + env(safe-area-inset-bottom));
-            display:none; width:calc(100% - 32px); text-align:left; padding:16px 18px; border-radius:18px;
+  .result { position:absolute; left:16px; right:16px; bottom:calc(132px + env(safe-area-inset-bottom));
+            display:none; width:calc(100% - 32px); text-align:left; padding:16px 52px 16px 18px; border-radius:18px;
             background:#fff; color:#1c1c1e; box-shadow:0 14px 36px rgba(0,0,0,.35); }
   .result.show { display:block; }
   .result strong { font-size:1.25rem; }
@@ -33,6 +44,8 @@
   .result small { display:block; margin-top:6px; color:#6b6b70; font-weight:500; }
   .result .one { display:block; width:100%; text-align:left; background:none; border:0; padding:8px 0; font:inherit; cursor:pointer; }
   .result .one + .one { border-top:1px solid #e5e5ea; }
+  .result .close { position:absolute; top:8px; right:8px; width:36px; height:36px; padding:0;
+                   border-radius:50%; background:#f2f2f7; color:#1c1c1e; font-size:1.1rem; line-height:1; }
   .modal { position:fixed; inset:0; display:none; align-items:flex-end; background:rgba(0,0,0,.5); z-index:5; }
   .modal.show { display:flex; }
   .card { background:#fff; color:#1c1c1e; width:100%; border-radius:22px 22px 0 0; padding:24px 22px calc(24px + env(safe-area-inset-bottom)); }
@@ -55,6 +68,7 @@
     <h1>Skenovat značku</h1>
     <p class="hint">Prototyp: výřez značky se odešle k rozpoznání, nikde se neukládá.</p>
   </header>
+  <button id="close-page" type="button" aria-label="Zavřít stránku">✕</button>
   <div class="debug" id="debug"></div>
   <div class="frame" aria-hidden="true"></div>
   <canvas id="preview" width="300" height="300" aria-hidden="true"></canvas>
@@ -63,10 +77,9 @@
   <div class="controls">
     <button class="primary" id="start" type="button">Spustit kameru</button>
     <button class="primary" id="recognize" type="button" hidden>Rozpoznat</button>
-    <button class="ghost" id="zoom" type="button" hidden>Přiblížit 2×</button>
-    <button class="ghost" id="torch" type="button" hidden>Svítilna</button>
-    <button class="ghost" id="stop" type="button" hidden>Zastavit</button>
   </div>
+  <button class="corner" id="zoom" type="button" hidden aria-label="Přiblížení">2×</button>
+  <button class="corner" id="torch" type="button" hidden aria-label="Svítilna"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.4 1 2.3h6c0-.9.4-1.8 1-2.3A7 7 0 0 0 12 2z"/></svg></button>
 </div>
 
 <div class="modal" id="modal" role="dialog" aria-modal="true">
@@ -105,13 +118,12 @@ const statusEl = document.getElementById('status');
 const debugEl = document.getElementById('debug');
 const resultBtn = document.getElementById('result');
 const startBtn = document.getElementById('start');
-const stopBtn = document.getElementById('stop');
 const torchBtn = document.getElementById('torch');
 const zoomBtn = document.getElementById('zoom');
 const recognizeBtn = document.getElementById('recognize');
 const API_URL = 'https://api.romanholba.cz/rozpoznat.php';
 let stream = null, worker = null, scanning = false, busy = false;
-let lastKey = null, streak = 0, shownKey = null, torchOn = false, zoomLevel = 1, variant = 0, needStreak = 2, noRead = 0;
+let lastKey = null, streak = 0, shownKey = null, torchOn = false, zoomLevel = 2, variant = 0, needStreak = 2, noRead = 0;
 
 function setStatus(t) { statusEl.textContent = t; }
 
@@ -129,7 +141,8 @@ async function start() {
     if (caps.focusMode && caps.focusMode.includes('continuous')) {
       try { await track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }); } catch (e) {}
     }
-    startBtn.hidden = true; stopBtn.hidden = false; zoomBtn.hidden = false; recognizeBtn.hidden = false;
+    startBtn.hidden = true; zoomBtn.hidden = false; recognizeBtn.hidden = false;
+    await applyZoom();
     scanning = true;
     setStatus('Namířte značku do rámečku a klepněte na Rozpoznat. Klepnutím na obraz zaostříte.');
   } catch (e) {
@@ -137,14 +150,6 @@ async function start() {
   }
 }
 
-function stop() {
-  scanning = false;
-  if (stream) stream.getTracks().forEach(t => t.stop());
-  stream = null; video.srcObject = null;
-  startBtn.hidden = false; stopBtn.hidden = true; torchBtn.hidden = true; zoomBtn.hidden = true; recognizeBtn.hidden = true; video.style.transform=''; zoomLevel=1; zoomBtn.textContent='Přiblížit 2×';
-  resultBtn.classList.remove('show'); shownKey = null; lastKey = null; streak = 0;
-  setStatus('Kamera je zastavená.');
-}
 
 function parseSymbol(raw) {
   const text = (' ' + raw.toUpperCase().replace(/[^A-Z0-9/]+/g, ' ') + ' ');
@@ -228,6 +233,14 @@ async function recognizeOnce() {
 
 function showResults(found) {
   resultBtn.innerHTML = '';
+  const close = document.createElement('button');
+  close.type = 'button'; close.className = 'close'; close.textContent = '✕';
+  close.setAttribute('aria-label', 'Zavřít výsledek');
+  close.addEventListener('click', () => {
+    resultBtn.classList.remove('show'); shownKey = null;
+    setStatus('Namířte značku do rámečku a klepněte na Rozpoznat.');
+  });
+  resultBtn.appendChild(close);
   if (found.length > 1) {
     const head = document.createElement('small');
     head.textContent = 'Našla jsem ' + found.length + ' značky. Každá část obalu může patřit jinam:';
@@ -279,13 +292,16 @@ video.addEventListener('click', async (ev) => {
     }
   } catch (e) {}
 });
+document.getElementById('close-page').addEventListener('click', () => {
+  if (stream) stream.getTracks().forEach(t => t.stop());
+  if (history.length > 1) history.back();
+  else location.href = '/';
+});
 startBtn.addEventListener('click', start);
 recognizeBtn.addEventListener('click', recognizeOnce);
-stopBtn.addEventListener('click', stop);
-zoomBtn.addEventListener('click', async () => {
-  zoomLevel = zoomLevel >= 3 ? 1 : zoomLevel + 1;
+async function applyZoom() {
   video.style.transform = zoomLevel > 1 ? 'scale(' + zoomLevel + ')' : '';
-  zoomBtn.textContent = zoomLevel >= 3 ? 'Přiblížení 3× (zpět na 1×)' : 'Přiblížit ' + (zoomLevel + 1) + '×';
+  zoomBtn.textContent = zoomLevel + '×';
   if (stream) {
     const track = stream.getVideoTracks()[0];
     const caps = track.getCapabilities ? track.getCapabilities() : {};
@@ -294,10 +310,15 @@ zoomBtn.addEventListener('click', async () => {
       try { await track.applyConstraints({ advanced: [{ zoom: z }] }); } catch (e) {}
     }
   }
+}
+zoomBtn.addEventListener('click', async () => {
+  zoomLevel = zoomLevel >= 3 ? 1 : zoomLevel + 1;
+  await applyZoom();
 });
 torchBtn.addEventListener('click', async () => {
   if (!stream) return;
   torchOn = !torchOn;
+  torchBtn.classList.toggle('on', torchOn);
   try { await stream.getVideoTracks()[0].applyConstraints({ advanced: [{ torch: torchOn }] }); }
   catch (e) { torchBtn.hidden = true; }
 });
