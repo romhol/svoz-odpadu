@@ -31,6 +31,8 @@
   .result strong { font-size:1.25rem; }
   .result .dest { display:inline-block; margin-left:8px; padding:4px 10px; border-radius:999px; font-weight:800; font-size:.9rem; }
   .result small { display:block; margin-top:6px; color:#6b6b70; font-weight:500; }
+  .result .one { display:block; width:100%; text-align:left; background:none; border:0; padding:8px 0; font:inherit; cursor:pointer; }
+  .result .one + .one { border-top:1px solid #e5e5ea; }
   .modal { position:fixed; inset:0; display:none; align-items:flex-end; background:rgba(0,0,0,.5); z-index:5; }
   .modal.show { display:flex; }
   .card { background:#fff; color:#1c1c1e; width:100%; border-radius:22px 22px 0 0; padding:24px 22px calc(24px + env(safe-area-inset-bottom)); }
@@ -57,7 +59,7 @@
   <div class="frame" aria-hidden="true"></div>
   <canvas id="preview" width="300" height="300" aria-hidden="true"></canvas>
   <p class="status" id="status">Klepněte na Spustit kameru.</p>
-  <button class="result" id="result" type="button"></button>
+  <div class="result" id="result"></div>
   <div class="controls">
     <button class="primary" id="start" type="button">Spustit kameru</button>
     <button class="primary" id="recognize" type="button" hidden>Rozpoznat</button>
@@ -124,9 +126,12 @@ async function start() {
     const track = stream.getVideoTracks()[0];
     const caps = track.getCapabilities ? track.getCapabilities() : {};
     torchBtn.hidden = !caps.torch;
+    if (caps.focusMode && caps.focusMode.includes('continuous')) {
+      try { await track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }); } catch (e) {}
+    }
     startBtn.hidden = true; stopBtn.hidden = false; zoomBtn.hidden = false; recognizeBtn.hidden = false;
     scanning = true;
-    setStatus('Namířte značku do rámečku a klepněte na Rozpoznat.');
+    setStatus('Namířte značku do rámečku a klepněte na Rozpoznat. Klepnutím na obraz zaostříte.');
   } catch (e) {
     setStatus('Kameru se nepodařilo spustit: ' + (e && e.message ? e.message : e));
   }
@@ -200,10 +205,15 @@ async function recognizeOnce() {
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.error || ('HTTP ' + res.status));
-    debugEl.textContent = 'AI: ' + data.znacka + ' (jistota ' + Math.round((data.jistota || 0) * 100) + ' %)';
-    if (data.znacka && data.znacka !== 'neznámá' && SYMBOLS[data.znacka]) {
-      showResult(data.znacka);
-      if ((data.jistota || 0) < 0.7) setStatus('Nejsem si jistá, sedí to s obalem?');
+    const found = (Array.isArray(data.znacky) && data.znacky.length)
+      ? data.znacky.filter(z => z && SYMBOLS[z.znacka])
+      : (data.znacka && SYMBOLS[data.znacka] ? [{ znacka: data.znacka, jistota: data.jistota || 0 }] : []);
+    debugEl.textContent = 'AI: ' + (found.length
+      ? found.map(z => z.znacka + ' (' + Math.round((z.jistota || 0) * 100) + ' %)').join(', ')
+      : 'neznámá');
+    if (found.length) {
+      showResults(found);
+      if (found.some(z => (z.jistota || 0) < 0.7)) setStatus('U některé značky si nejsem jistá, sedí to s obalem?');
     } else {
       resultBtn.classList.remove('show'); shownKey = null;
       setStatus('Značku jsem nenašla. Přibližte obal a zkuste to znovu.');
@@ -216,29 +226,59 @@ async function recognizeOnce() {
   }
 }
 
-function showResult(key) {
-  shownKey = key;
-  const s = SYMBOLS[key];
-  resultBtn.innerHTML = '<strong>' + key + '</strong>' +
-    '<span class="dest" style="background:' + s.bg + ';color:' + s.fg + '">' + s.dest + '</span>' +
-    '<small>' + s.mat + ' · klepněte pro detail, nebo namířte na jinou značku</small>';
+function showResults(found) {
+  resultBtn.innerHTML = '';
+  if (found.length > 1) {
+    const head = document.createElement('small');
+    head.textContent = 'Našla jsem ' + found.length + ' značky. Každá část obalu může patřit jinam:';
+    resultBtn.appendChild(head);
+  }
+  found.forEach(z => {
+    const s = SYMBOLS[z.znacka];
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'one';
+    b.innerHTML = '<strong>' + z.znacka + '</strong>' +
+      '<span class="dest" style="background:' + s.bg + ';color:' + s.fg + '">' + s.dest + '</span>' +
+      '<small>' + s.mat + ' · klepněte pro detail</small>';
+    b.addEventListener('click', () => openDetail(z.znacka));
+    resultBtn.appendChild(b);
+  });
+  shownKey = found[0].znacka;
   resultBtn.classList.add('show');
-  setStatus('Našla jsem značku. Sedí to s obalem?');
+  setStatus(found.length > 1 ? 'Našla jsem víc značek. Sedí to s obalem?' : 'Našla jsem značku. Sedí to s obalem?');
   if (navigator.vibrate) navigator.vibrate(60);
 }
 
-resultBtn.addEventListener('click', () => {
-  if (!shownKey) return;
-  const s = SYMBOLS[shownKey];
-  document.getElementById('m-title').textContent = shownKey;
+function openDetail(key) {
+  const s = SYMBOLS[key];
+  document.getElementById('m-title').textContent = key;
   document.getElementById('m-mat').textContent = s.mat;
   const d = document.getElementById('m-dest');
   d.textContent = s.dest; d.style.background = s.bg; d.style.color = s.fg;
   document.getElementById('m-note').textContent = s.note;
   document.getElementById('modal').classList.add('show');
-});
+}
 document.getElementById('m-close').addEventListener('click', () =>
   document.getElementById('modal').classList.remove('show'));
+video.addEventListener('click', async (ev) => {
+  if (!stream) return;
+  const track = stream.getVideoTracks()[0];
+  const caps = track.getCapabilities ? track.getCapabilities() : {};
+  if (!caps.focusMode) return;
+  const r = video.getBoundingClientRect();
+  const point = { x: (ev.clientX - r.left) / r.width, y: (ev.clientY - r.top) / r.height };
+  try {
+    const adv = {};
+    if (caps.pointsOfInterest) adv.pointsOfInterest = [point];
+    if (caps.focusMode.includes('single-shot')) adv.focusMode = 'single-shot';
+    else if (caps.focusMode.includes('continuous')) adv.focusMode = 'continuous';
+    await track.applyConstraints({ advanced: [adv] });
+    setStatus('Zaostřuji…');
+    if (caps.focusMode.includes('continuous')) {
+      setTimeout(() => track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(() => {}), 1200);
+    }
+  } catch (e) {}
+});
 startBtn.addEventListener('click', start);
 recognizeBtn.addEventListener('click', recognizeOnce);
 stopBtn.addEventListener('click', stop);
