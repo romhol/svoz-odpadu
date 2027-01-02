@@ -51,7 +51,7 @@
   <div class="shade"></div>
   <header>
     <h1>Skenovat značku</h1>
-    <p class="hint">Prototyp: obraz se nikam neposílá, čte se přímo v telefonu.</p>
+    <p class="hint">Prototyp: výřez značky se odešle k rozpoznání, nikde se neukládá.</p>
   </header>
   <div class="debug" id="debug"></div>
   <div class="frame" aria-hidden="true"></div>
@@ -60,6 +60,7 @@
   <button class="result" id="result" type="button"></button>
   <div class="controls">
     <button class="primary" id="start" type="button">Spustit kameru</button>
+    <button class="primary" id="recognize" type="button" hidden>Rozpoznat</button>
     <button class="ghost" id="zoom" type="button" hidden>Přiblížit 2×</button>
     <button class="ghost" id="torch" type="button" hidden>Svítilna</button>
     <button class="ghost" id="stop" type="button" hidden>Zastavit</button>
@@ -76,7 +77,6 @@
   </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script>
 const SYMBOLS = {
   'PET 1':  { mat:'polyethylentereftalát', dest:'Žlutý kontejner', bg:'#f2b705', fg:'#1c1c1e', note:'PET lahev dejte do žlutého kontejneru, pokud možno sešlápnutou. Víčko může mít jinou značku.' },
@@ -106,25 +106,15 @@ const startBtn = document.getElementById('start');
 const stopBtn = document.getElementById('stop');
 const torchBtn = document.getElementById('torch');
 const zoomBtn = document.getElementById('zoom');
+const recognizeBtn = document.getElementById('recognize');
+const API_URL = 'https://api.romanholba.cz/rozpoznat.php';
 let stream = null, worker = null, scanning = false, busy = false;
 let lastKey = null, streak = 0, shownKey = null, torchOn = false, zoomLevel = 1, variant = 0, needStreak = 2, noRead = 0;
 
 function setStatus(t) { statusEl.textContent = t; }
 
-async function initWorker() {
-  if (worker) return worker;
-  setStatus('Načítám čtečku značek…');
-  worker = await Tesseract.createWorker('eng');
-  await worker.setParameters({
-    tessedit_char_whitelist: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/',
-    tessedit_pageseg_mode: '6'
-  });
-  return worker;
-}
-
 async function start() {
   try {
-    await initWorker();
     stream = await navigator.mediaDevices.getUserMedia({
       video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } },
       audio: false
@@ -134,10 +124,9 @@ async function start() {
     const track = stream.getVideoTracks()[0];
     const caps = track.getCapabilities ? track.getCapabilities() : {};
     torchBtn.hidden = !caps.torch;
-    startBtn.hidden = true; stopBtn.hidden = false; zoomBtn.hidden = false;
+    startBtn.hidden = true; stopBtn.hidden = false; zoomBtn.hidden = false; recognizeBtn.hidden = false;
     scanning = true;
-    setStatus('Hledám značku… přibližte obal a chvíli podržte.');
-    scanLoop();
+    setStatus('Namířte značku do rámečku a klepněte na Rozpoznat.');
   } catch (e) {
     setStatus('Kameru se nepodařilo spustit: ' + (e && e.message ? e.message : e));
   }
@@ -147,7 +136,7 @@ function stop() {
   scanning = false;
   if (stream) stream.getTracks().forEach(t => t.stop());
   stream = null; video.srcObject = null;
-  startBtn.hidden = false; stopBtn.hidden = true; torchBtn.hidden = true; zoomBtn.hidden = true; video.style.transform=''; zoomLevel=1; zoomBtn.textContent='Přiblížit 2×';
+  startBtn.hidden = false; stopBtn.hidden = true; torchBtn.hidden = true; zoomBtn.hidden = true; recognizeBtn.hidden = true; video.style.transform=''; zoomLevel=1; zoomBtn.textContent='Přiblížit 2×';
   resultBtn.classList.remove('show'); shownKey = null; lastKey = null; streak = 0;
   setStatus('Kamera je zastavená.');
 }
@@ -189,45 +178,41 @@ function parseSymbol(raw) {
   return null;
 }
 
-async function scanOnce() {
+async function recognizeOnce() {
   const vw = video.videoWidth, vh = video.videoHeight;
-  if (!vw || !vh) return;
-  const size = Math.min(vw, vh) * 0.34 / zoomLevel;
-  const sx = (vw - size) / 2, sy = vh * 0.42 - size / 2;
-  const canvas = document.createElement('canvas');
-  canvas.width = 900; canvas.height = 900;
-  const ctx = canvas.getContext('2d');
-  ctx.filter = variant === 0 ? 'grayscale(1) contrast(1.6) brightness(1.05)' : 'grayscale(1)';
-  ctx.drawImage(video, sx, Math.max(0, sy), size, size, 0, 0, 900, 900);
-  variant = (variant + 1) % 2;
-  const pv = document.getElementById('preview');
-  pv.style.display = 'block';
-  pv.getContext('2d').drawImage(canvas, 0, 0, 300, 300);
-  const { data } = await worker.recognize(canvas);
-  const key = parseSymbol(data.text || '');
-  debugEl.textContent = 'Přečteno: ' + (data.text || '').replace(/\s+/g, ' ').trim().slice(0, 90);
-  if (!key) {
-    lastKey = null; streak = 0;
-    if (++noRead >= 6 && shownKey) {
-      shownKey = null;
-      resultBtn.classList.remove('show');
-      setStatus('Hledám značku… přibližte obal a chvíli podržte.');
+  if (!vw || !vh || busy) return;
+  busy = true;
+  recognizeBtn.disabled = true;
+  setStatus('Rozpoznávám…');
+  try {
+    const size = Math.min(vw, vh) * 0.34 / zoomLevel;
+    const sx = (vw - size) / 2, sy = vh * 0.42 - size / 2;
+    const canvas = document.createElement('canvas');
+    canvas.width = 640; canvas.height = 640;
+    canvas.getContext('2d').drawImage(video, sx, Math.max(0, sy), size, size, 0, 0, 640, 640);
+    const pv = document.getElementById('preview');
+    pv.style.display = 'block';
+    pv.getContext('2d').drawImage(canvas, 0, 0, 300, 300);
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ image: canvas.toDataURL('image/jpeg', 0.85) })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || ('HTTP ' + res.status));
+    debugEl.textContent = 'AI: ' + data.znacka + ' (jistota ' + Math.round((data.jistota || 0) * 100) + ' %)';
+    if (data.znacka && data.znacka !== 'neznámá' && SYMBOLS[data.znacka]) {
+      showResult(data.znacka);
+      if ((data.jistota || 0) < 0.7) setStatus('Nejsem si jistá, sedí to s obalem?');
+    } else {
+      resultBtn.classList.remove('show'); shownKey = null;
+      setStatus('Značku jsem nenašla. Přibližte obal a zkuste to znovu.');
     }
-    return;
-  }
-  noRead = 0;
-  if (key === lastKey) streak++; else { lastKey = key; streak = 1; }
-  if (streak >= needStreak && key !== shownKey) showResult(key);
-}
-
-async function scanLoop() {
-  while (scanning) {
-    if (!busy) {
-      busy = true;
-      try { await scanOnce(); } catch (e) { /* další snímek */ }
-      busy = false;
-    }
-    await new Promise(r => setTimeout(r, 350));
+  } catch (e) {
+    setStatus('Rozpoznání selhalo: ' + (e && e.message ? e.message : e));
+  } finally {
+    busy = false;
+    recognizeBtn.disabled = false;
   }
 }
 
@@ -255,6 +240,7 @@ resultBtn.addEventListener('click', () => {
 document.getElementById('m-close').addEventListener('click', () =>
   document.getElementById('modal').classList.remove('show'));
 startBtn.addEventListener('click', start);
+recognizeBtn.addEventListener('click', recognizeOnce);
 stopBtn.addEventListener('click', stop);
 zoomBtn.addEventListener('click', async () => {
   zoomLevel = zoomLevel >= 3 ? 1 : zoomLevel + 1;
